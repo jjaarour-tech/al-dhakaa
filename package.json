@@ -1,0 +1,13 @@
+{
+  "name": "al-dhakaa-al-muhasabi",
+  "version": "1.0.0",
+  "description": "نظام الذكاء المحاسبي المتكامل باللغة العربية مع REST API لربط n8n ووكلاء الذكاء الاصطناعي",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}
