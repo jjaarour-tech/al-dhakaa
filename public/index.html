@@ -3,145 +3,288 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الذكاء المحاسبي | نظام محاسبي ومالي متكامل</title>
+  <title>الذكاء المحاسبي | النظام المحاسبي والمالي المتكامل</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --primary: #0f4c81;
-      --primary-light: #1e6bb8;
+      --primary-dark: #0a355c;
+      --primary-soft: #e0f2fe;
       --accent: #0d9488;
-      --bg: #f4f7fb;
+      --bg: #f1f5f9;
+      --sidebar: #0f172a;
       --card: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --danger: #dc2626;
+      --danger-soft: #fee2e2;
       --warning: #d97706;
+      --warning-soft: #fef3c7;
       --success: #16a34a;
+      --success-soft: #dcfce7;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
     }
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* Sidebar */
     aside {
-      width: 260px; background: #0f172a; color: #fff; padding: 20px 14px;
-      display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      width: 270px; background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%); color: #fff;
+      padding: 20px 14px; display: flex; flex-direction: column; gap: 6px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto; flex-shrink: 0;
     }
-    .brand { font-size: 20px; font-weight: 800; padding: 10px 12px 18px; border-bottom: 1px solid #1e293b; color: #38bdf8; }
-    .brand small { display: block; font-size: 11px; color: #94a3b8; font-weight: 400; }
+    .brand { padding: 8px 12px 18px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; }
+    .brand h1 { margin: 0; font-size: 21px; font-weight: 800; color: #38bdf8; }
+    .brand small { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    nav { display: flex; flex-direction: column; gap: 5px; }
     nav button {
       width: 100%; text-align: right; background: transparent; border: none; color: #cbd5e1;
       padding: 11px 14px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
       display: flex; align-items: center; justify-content: space-between; transition: 0.2s;
     }
-    nav button:hover, nav button.active { background: var(--primary); color: #fff; }
-    .badge { background: var(--warning); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 99px; }
-    main { flex: 1; padding: 24px; overflow-x: auto; }
+    nav button:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    nav button.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(15, 76, 129, 0.35); }
+    .badge { background: var(--warning); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 800; }
+    .sidebar-footer { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11px; color: #94a3b8; text-align: center; }
+
+    /* Main */
+    main { flex: 1; padding: 22px 26px; overflow-x: auto; }
     .topbar {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-      background: var(--card); padding: 14px 20px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      background: var(--card); padding: 14px 20px; border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 20px;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .kpi-title { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
-    .kpi-val { font-size: 24px; font-weight: 800; color: var(--primary); }
-    .section { display: none; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--success-soft); color: var(--success); }
+    .pill.offline { background: var(--warning-soft); color: var(--warning); }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .card h2, .card h3 { margin-top: 0; color: var(--primary-dark); }
+    .kpi-card { position: relative; overflow: hidden; }
+    .kpi-title { color: var(--muted); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .kpi-val { font-size: 25px; font-weight: 800; color: var(--primary); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .section { display: none; animation: fadeIn 0.2s ease; }
     .section.active { display: block; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; background: #fff; border-radius: 10px; overflow: hidden; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; font-size: 13px; }
-    th { background: #f8fafc; color: var(--muted); font-weight: 700; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .alert-bar {
+      padding: 13px 18px; border-radius: 12px; background: var(--warning-soft); border: 1px solid #f59e0b;
+      color: #92400e; margin-bottom: 18px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; background: #fff; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; font-size: 13px; vertical-align: middle; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
-      padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; width: 100%; background: #fff;
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 13px;
+      width: 100%; background: #fff; color: var(--text); outline: none; transition: 0.15s;
     }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,76,129,0.12); }
+
     .btn {
-      padding: 8px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px;
-      background: var(--primary); color: #fff; transition: 0.2s;
+      padding: 8px 15px; border: none; border-radius: 9px; cursor: pointer; font-weight: 700; font-size: 13px;
+      background: var(--primary); color: #fff; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn:hover { opacity: 0.9; }
+    .btn:hover { filter: brightness(1.07); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
     .btn-success { background: var(--success); }
     .btn-danger { background: var(--danger); }
     .btn-warning { background: var(--warning); }
+    .btn-accent { background: var(--accent); }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-    .col { flex: 1; min-width: 180px; }
-    .status-posted { color: var(--success); font-weight: 700; }
-    .status-pending { color: var(--warning); font-weight: 700; }
-    .status-draft { color: var(--danger); font-weight: 700; }
-    .alert { padding: 12px 16px; border-radius: 10px; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; margin-bottom: 16px; font-weight: 600; }
-    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 10px; direction: ltr; text-align: left; overflow-x: auto; font-size: 12px; }
+
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .col { flex: 1; min-width: 170px; }
+
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .tag-posted { background: var(--success-soft); color: var(--success); }
+    .tag-pending { background: var(--warning-soft); color: var(--warning); }
+    .tag-draft { background: var(--danger-soft); color: var(--danger); }
+    .tag-ai { background: #ede9fe; color: #6d28d9; }
+    .tag-manual { background: var(--primary-soft); color: var(--primary); }
+    .tag-reverse { background: #fce7f3; color: #be185d; }
+
+    .balance-box {
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+    }
+    .balance-ok { background: var(--success-soft); color: var(--success); }
+    .balance-bad { background: var(--danger-soft); color: var(--danger); }
+
+    pre {
+      background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 10px;
+      direction: ltr; text-align: left; overflow-x: auto; font-size: 12px; line-height: 1.6;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none;
+      align-items: center; justify-content: center; z-index: 999; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 820px; width: 100%; max-height: 90vh;
+      overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 24px; left: 24px; background: #0f172a; color: #fff;
+      padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25); display: none; z-index: 1200;
+    }
+
     @media print {
-      aside, .topbar, .no-print { display: none !important; }
+      aside, .topbar, .no-print, #toast, .modal-backdrop { display: none !important; }
       body { background: #fff; }
       main { padding: 0; }
-      .card { border: none; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
     }
   </style>
 </head>
 <body>
   <aside>
-    <div class="brand">الذكاء المحاسبي <small>نظام مالي متكامل + n8n API</small></div>
+    <div class="brand">
+      <h1>الذكاء المحاسبي</h1>
+      <small>نظام مالي متكامل 100% + n8n API</small>
+    </div>
     <nav>
-      <button class="active" onclick="showTab('dashboard', this)">لوحة التحكم الرئيسية</button>
-      <button onclick="showTab('accounts', this)">شجرة الحسابات (IFRS)</button>
-      <button onclick="showTab('entries', this)">القيود اليومية <span id="pendingBadge" class="badge" style="display:none">0</span></button>
-      <button onclick="showTab('reports', this)">التقارير المالية (5)</button>
-      <button onclick="showTab('ai', this)">الذكاء الاصطناعي و n8n</button>
-      <button onclick="showTab('users', this)">المستخدمون وسجل التدقيق</button>
-      <button onclick="showTab('settings', this)">الإعدادات وإقفال السنة</button>
+      <button class="active" data-tab="dashboard" onclick="showTab('dashboard', this)"><span>📊 لوحة التحكم الرئيسية</span></button>
+      <button data-tab="accounts" onclick="showTab('accounts', this)"><span>🌳 شجرة الحسابات (IFRS)</span></button>
+      <button data-tab="entries" onclick="showTab('entries', this)"><span>📝 القيود اليومية</span><span id="pendingBadge" class="badge" style="display:none">0</span></button>
+      <button data-tab="reports" onclick="showTab('reports', this)"><span>📑 التقارير المالية (5)</span></button>
+      <button data-tab="ai" onclick="showTab('ai', this)"><span>🤖 وكيل الذكاء الاصطناعي و n8n</span></button>
+      <button data-tab="users" onclick="showTab('users', this)"><span>👥 المستخدمون وسجل التدقيق</span></button>
+      <button data-tab="settings" onclick="showTab('settings', this)"><span>⚙️ الإعدادات وإقفال السنة</span></button>
     </nav>
+    <div class="sidebar-footer">
+      الرابط المباشر المدمج:<br/>
+      <strong style="color:#38bdf8;direction:ltr;display:inline-block">al-dhakaa.onrender.com</strong>
+    </div>
   </aside>
 
   <main>
     <div class="topbar">
       <div>
-        <strong id="companyTitle" style="font-size:18px;color:var(--primary)"></strong>
-        <span id="syncStatus" style="font-size:12px;color:var(--accent);margin-right:10px;">● متصل بالخادم</span>
+        <strong id="companyTitle" style="font-size:18px;color:var(--primary-dark)"></strong>
+        <div style="margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span id="syncPill" class="pill">● متصل بالخادم الحي</span>
+          <span id="fiscalInfo" style="font-size:12px;color:var(--muted)"></span>
+        </div>
       </div>
-      <div class="row">
-        <label style="font-size:13px;color:var(--muted)">الدور الحالي:</label>
-        <select id="roleSwitcher" style="width:auto" onchange="renderAll()">
-          <option value="admin">مدير النظام (Admin)</option>
-          <option value="accountant">محاسب (إدخال فقط)</option>
-          <option value="auditor">مدقق (مراجعة فقط)</option>
-        </select>
+      <div class="row" style="align-items:center">
+        <div>
+          <label style="margin:0">المستخدم النشط (لتجربة الصلاحيات):</label>
+          <select id="activeUserSelect" style="width:230px" onchange="onUserSwitch()"></select>
+        </div>
       </div>
     </div>
 
     <!-- 1. Dashboard -->
     <section id="dashboard" class="section active">
-      <div id="pendingAlert" class="alert" style="display:none"></div>
-      <div class="grid">
-        <div class="card"><div class="kpi-title">إجمالي النقدية والبنوك</div><div id="kpiCash" class="kpi-val">0</div></div>
-        <div class="card"><div class="kpi-title">إجمالي الإيرادات (المرحّلة)</div><div id="kpiRev" class="kpi-val" style="color:var(--success)">0</div></div>
-        <div class="card"><div class="kpi-title">إجمالي المصروفات (المرحّلة)</div><div id="kpiExp" class="kpi-val" style="color:var(--danger)">0</div></div>
-        <div class="card"><div class="kpi-title">صافي الربح</div><div id="kpiNet" class="kpi-val" style="color:var(--accent)">0</div></div>
+      <div id="pendingAlert" class="alert-bar" style="display:none">
+        <span id="pendingAlertText"></span>
+        <button class="btn btn-warning btn-sm" onclick="goToPending()">مراجعة واعتماد القيود الآن</button>
       </div>
+      <div class="grid-4">
+        <div class="card kpi-card">
+          <div class="kpi-title">إجمالي النقدية والبنوك</div>
+          <div id="kpiCash" class="kpi-val">0</div>
+          <div class="kpi-sub">الصندوق (1101) + البنك (1102)</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-title">إجمالي الإيرادات (المرحّلة)</div>
+          <div id="kpiRev" class="kpi-val" style="color:var(--success)">0</div>
+          <div class="kpi-sub">من القيود المعتمدة فقط</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-title">إجمالي المصروفات (المرحّلة)</div>
+          <div id="kpiExp" class="kpi-val" style="color:var(--danger)">0</div>
+          <div class="kpi-sub">شاملة تكلفة المبيعات والتشغيل</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-title">صافي الربح / الخسارة</div>
+          <div id="kpiNet" class="kpi-val" style="color:var(--accent)">0</div>
+          <div class="kpi-sub">الإيرادات مطروحاً منها المصروفات</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>مؤشرات الأداء المالي الرئيسية</h3>
+          <canvas id="barChart" height="150"></canvas>
+        </div>
+        <div class="card">
+          <h3>توزيع هيكل الميزانية (أصول / التزامات / حقوق ملكية)</h3>
+          <canvas id="doughnutChart" height="150"></canvas>
+        </div>
+      </div>
+
       <div class="card">
-        <h3>ملخص الأداء المالي</h3>
-        <canvas id="financeChart" height="90"></canvas>
+        <h3>آخر الحركات المسجلة في النظام</h3>
+        <table>
+          <thead><tr><th>رقم القيد</th><th>التاريخ</th><th>البيان</th><th>الإجمالي</th><th>المصدر</th><th>الحالة</th></tr></thead>
+          <tbody id="recentEntriesTable"></tbody>
+        </table>
       </div>
     </section>
 
     <!-- 2. Chart of Accounts -->
     <section id="accounts" class="section">
-      <div class="card">
-        <h3>إضافة حساب جديد (IFRS)</h3>
+      <div class="card no-print">
+        <h3 id="accFormTitle">إضافة / تعديل حساب في شجرة الحسابات (IFRS)</h3>
+        <input type="hidden" id="editingAccOriginalCode" value="">
         <div class="row">
-          <div class="col"><input id="accCode" placeholder="رقم الحساب (مثال: 5206)"></div>
-          <div class="col"><input id="accName" placeholder="اسم الحساب"></div>
-          <div class="col">
+          <div class="col" style="max-width:150px"><label>رقم الحساب *</label><input id="accCode" placeholder="مثال: 5206"></div>
+          <div class="col"><label>اسم الحساب *</label><input id="accName" placeholder="مثال: مصروف الشحن والتوصيل"></div>
+          <div class="col" style="max-width:190px">
+            <label>المجموعة الرئيسية (IFRS)</label>
             <select id="accGroup">
+              <option value="الأصول">1 - الأصول</option>
+              <option value="الالتزامات">2 - الالتزامات</option>
+              <option value="حقوق الملكية">3 - حقوق الملكية</option>
+              <option value="الإيرادات">4 - الإيرادات</option>
+              <option value="المصروفات">5 - المصروفات</option>
+            </select>
+          </div>
+          <div class="col" style="flex:2"><label>الكلمات المفتاحية للذكاء الاصطناعي (Keywords)</label><input id="accKeywords" placeholder="شحن, توصيل, أرامكس, نقل بضاعة"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="accSaveBtn" onclick="saveAccount()">حفظ الحساب</button>
+            <button class="btn btn-outline" id="accCancelBtn" style="display:none" onclick="resetAccForm()">إلغاء</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h3 style="margin:0">شجرة الحسابات المعتمدة (<span id="accCount">0</span> حساب)</h3>
+          <div class="row">
+            <select id="accFilterGroup" style="width:170px" onchange="renderAccounts()">
+              <option value="ALL">كل المجموعات</option>
               <option value="الأصول">الأصول</option>
               <option value="الالتزامات">الالتزامات</option>
               <option value="حقوق الملكية">حقوق الملكية</option>
               <option value="الإيرادات">الإيرادات</option>
               <option value="المصروفات">المصروفات</option>
             </select>
+            <input id="accSearch" style="width:220px" placeholder="بحث بالكود أو الاسم أو الكلمات..." oninput="renderAccounts()">
           </div>
-          <div class="col"><input id="accKeywords" placeholder="كلمات مفتاحية للذكاء الاصطناعي (مفصولة بفاصلة)"></div>
-          <button class="btn" onclick="addAccount()">إضافة حساب</button>
         </div>
         <table>
-          <thead><tr><th>الكود</th><th>اسم الحساب</th><th>المجموعة</th><th>الكلمات المفتاحية (Keywords)</th><th>إجراء</th></tr></thead>
+          <thead><tr><th>الكود</th><th>اسم الحساب</th><th>المجموعة</th><th>الطبيعة</th><th>الكلمات المفتاحية (Keywords)</th><th>الرصيد الحالي</th><th>إجراءات</th></tr></thead>
           <tbody id="accountsTable"></tbody>
         </table>
       </div>
@@ -149,28 +292,59 @@
 
     <!-- 3. Journal Entries -->
     <section id="entries" class="section">
-      <div class="card no-print" style="margin-bottom:16px">
-        <h3>إدخال قيد يومي جديد</h3>
-        <div class="row" style="margin-bottom:10px">
-          <div class="col"><label>التاريخ</label><input type="date" id="entryDate"></div>
-          <div class="col" style="flex:2"><label>البيان / الوصف</label><input id="entryDesc" placeholder="وصف العملية المحاسبية"></div>
-          <div class="col"><label>إرفاق مستند (PDF, JPG, PNG)</label><input type="file" id="entryFile" accept=".pdf,.jpg,.jpeg,.png"></div>
+      <div class="card no-print" id="entryFormCard">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <h3 id="entryFormTitle" style="margin:0">إدخال قيد يومي جديد (ترقيم تسلسلي تلقائي)</h3>
+          <span id="nextEntryNumberBadge" class="tag tag-manual"></span>
         </div>
-        <div id="entryLinesContainer"></div>
-        <div class="row" style="margin-top:10px;justify-content:space-between">
-          <button class="btn btn-outline" onclick="addEntryLine()">+ إضافة سطر</button>
-          <div>
-            <strong>إجمالي المدين: <span id="sumDebit">0</span></strong> |
-            <strong>إجمالي الدائن: <span id="sumCredit">0</span></strong>
+        <input type="hidden" id="editingEntryId" value="">
+        <div class="row" style="margin-bottom:12px">
+          <div class="col" style="max-width:180px"><label>تاريخ القيد *</label><input type="date" id="entryDate"></div>
+          <div class="col" style="flex:2"><label>البيان / وصف العملية *</label><input id="entryDesc" placeholder="مثال: سداد فاتورة كهرباء المكتب نقداً"></div>
+          <div class="col">
+            <label>إرفاق مستند (PDF, JPG, PNG) — تخزين داخلي</label>
+            <input type="file" id="entryFile" accept=".pdf,.jpg,.jpeg,.png">
           </div>
-          <button class="btn btn-success" onclick="saveEntry()">حفظ القيد (بانتظار الاعتماد)</button>
+        </div>
+
+        <div id="entryLinesContainer"></div>
+
+        <div class="row" style="margin-top:12px;justify-content:space-between;align-items:center">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="addEntryLine()">+ إضافة سطر</button>
+            <button class="btn btn-outline btn-sm" onclick="applyVatQuick()">+ احتساب ضريبة القيمة المضافة تلقائياً</button>
+          </div>
+          <div id="balanceBox" class="balance-box balance-bad">
+            <span>المدين: <strong id="sumDebit">0.00</strong></span>
+            <span>الدائن: <strong id="sumCredit">0.00</strong></span>
+            <span id="balanceStateText">غير متوازن</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline" id="cancelEditEntryBtn" style="display:none" onclick="resetEntryForm()">إلغاء التعديل</button>
+            <button class="btn btn-success" id="saveEntryBtn" onclick="saveEntry()">حفظ القيد (بانتظار موافقة المدير)</button>
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <h3>سجل القيود اليومية ودورة الاعتماد</h3>
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h3 style="margin:0">سجل القيود اليومية ودورة الاعتماد والرقابة</h3>
+          <div class="row">
+            <select id="entryStatusFilter" style="width:190px" onchange="renderEntries()">
+              <option value="ALL">جميع الحالات</option>
+              <option value="pending_all">المعلقة والمسودات فقط</option>
+              <option value="posted">المرحّلة والمعتمدة فقط</option>
+            </select>
+            <input id="entrySearch" style="width:210px" placeholder="بحث برقم القيد أو البيان..." oninput="renderEntries()">
+          </div>
+        </div>
         <table>
-          <thead><tr><th>رقم القيد</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>المصدر</th><th>الحالة</th><th>المرفق</th><th>إجراءات</th></tr></thead>
+          <thead>
+            <tr>
+              <th>رقم القيد</th><th>التاريخ</th><th>البيان والتفاصيل</th><th>المبلغ</th>
+              <th>المصدر</th><th>الحالة</th><th>المرفق</th><th>إجراءات</th>
+            </tr>
+          </thead>
           <tbody id="entriesTable"></tbody>
         </table>
       </div>
@@ -178,121 +352,241 @@
 
     <!-- 4. Financial Reports -->
     <section id="reports" class="section">
-      <div class="card">
-        <div class="row no-print" style="margin-bottom:14px">
-          <select id="reportType" style="width:auto" onchange="renderReport()">
-            <option value="statement">1. كشف الحساب التفصيلي</option>
-            <option value="trial">2. ميزان المراجعة</option>
-            <option value="income">3. قائمة الدخل (الأرباح والخسائر)</option>
-            <option value="balance">4. الميزانية العمومية (المركز المالي)</option>
-            <option value="journal">5. دفتر اليومية العام</option>
-          </select>
-          <select id="reportAccount" style="width:auto" onchange="renderReport()"></select>
-          <button class="btn" onclick="window.print()">طباعة / تصدير PDF</button>
-          <button class="btn btn-success" onclick="exportReportCSV()">تصدير Excel (CSV)</button>
+      <div class="card no-print">
+        <h3>التقارير المالية الرئيسية (مستخرجة لحظياً من القيود المرحّلة فقط)</h3>
+        <div class="row">
+          <div class="col" style="min-width:240px">
+            <label>اختر التقرير المالي</label>
+            <select id="reportType" onchange="renderReport()">
+              <option value="statement">1. كشف الحساب التفصيلي (مع الرصيد الافتتاحي والتراكمي)</option>
+              <option value="trial">2. ميزان المراجعة (بالمجاميع والأرصدة)</option>
+              <option value="income">3. قائمة الدخل (الأرباح والخسائر)</option>
+              <option value="balance">4. الميزانية العمومية (قائمة المركز المالي)</option>
+              <option value="journal">5-أ. دفتر اليومية العام</option>
+              <option value="ledger">5-ب. دفتر الأستاذ العام</option>
+            </select>
+          </div>
+          <div class="col" id="reportAccWrapper">
+            <label>الحساب (لكشف الحساب)</label>
+            <select id="reportAccount" onchange="renderReport()"></select>
+          </div>
+          <div class="col" style="max-width:165px"><label>من تاريخ</label><input type="date" id="repFrom" onchange="renderReport()"></div>
+          <div class="col" style="max-width:165px"><label>إلى تاريخ</label><input type="date" id="repTo" onchange="renderReport()"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" onclick="window.print()">🖨️ طباعة / PDF (A4)</button>
+            <button class="btn btn-success" onclick="exportReportExcel()">📊 تصدير Excel</button>
+          </div>
         </div>
-        <div id="reportOutput"></div>
       </div>
+      <div class="card" id="reportOutput"></div>
     </section>
 
-    <!-- 5. AI & n8n Integration -->
+    <!-- 5. AI Agent & n8n Integration -->
     <section id="ai" class="section">
-      <div class="card" style="margin-bottom:16px">
-        <h3>مركز ربط n8n ووكيل الذكاء الاصطناعي (REST API)</h3>
-        <p style="color:var(--muted);font-size:13px">استخدم هذه الروابط مباشرة داخل عقدة HTTP Request في منصة n8n مع تمرير الهيدر <code>x-api-key</code>:</p>
-        <div class="row" style="margin-bottom:10px">
-          <div class="col"><label>رابط سحب شجرة الحسابات (GET)</label><input id="apiAccountsUrl" readonly></div>
-          <div class="col"><label>رابط إرسال القيود (POST)</label><input id="apiEntriesUrl" readonly></div>
-          <div class="col"><label>مفتاح الأمان (x-api-key)</label><input id="apiKeyDisplay" readonly></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>🤖 وكيل الذكاء الاصطناعي المدمج (توليد قيود ذكية)</h3>
+          <p style="font-size:13px;color:var(--muted)">اكتب العملية المالية بالعربية العادية، وسيحلل الوكيل الكلمات المفتاحية (Keywords) في شجرة الحسابات ويولّد قيداً متوازناً بانتظار موافقة المدير:</p>
+          <label>وصف العملية المالية</label>
+          <textarea id="aiPrompt" rows="3" placeholder="مثال: دفعنا 1200 ريال فاتورة كهرباء وإنترنت كاش من الصندوق&#10;أو: مبيعات نقدية بقيمة 5000 ريال تحويل بنكي"></textarea>
+          <div class="row" style="margin-top:10px">
+            <button class="btn btn-accent" onclick="runSmartAgent()">توليد وإرسال القيد الذكي للاعتماد</button>
+          </div>
+          <div id="aiResultBox" style="margin-top:12px"></div>
         </div>
-        <h4>مثال JSON للإرسال من n8n:</h4>
-        <pre>{
-  "date": "2026-12-09",
-  "description": "سداد فاتورة كهرباء المكتب نقداً",
-  "uncertain_account": false,
-  "lines": [
-    { "accountCode": "5203", "debit": 250, "credit": 0 },
-    { "accountCode": "1101", "debit": 0, "credit": 250 }
-  ]
-}</pre>
+
+        <div class="card">
+          <h3>🔗 روابط REST API المباشرة لمنصة n8n (جاهزة للنسخ)</h3>
+          <p style="font-size:13px;color:var(--muted)">تم دمج رابط موقعك الحي مباشرة داخل النظام؛ انسخ هذه القيم وضعها في عقدة <strong>HTTP Request</strong> داخل n8n:</p>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <label>1. رابط سحب شجرة الحسابات والكلمات المفتاحية (GET)</label>
+              <div class="row">
+                <input id="apiAccountsUrl" readonly style="direction:ltr;text-align:left">
+                <button class="btn btn-outline btn-sm" onclick="copyField('apiAccountsUrl')">نسخ</button>
+              </div>
+            </div>
+            <div>
+              <label>2. رابط استقبال وإدخال القيود والمرفقات (POST)</label>
+              <div class="row">
+                <input id="apiEntriesUrl" readonly style="direction:ltr;text-align:left">
+                <button class="btn btn-outline btn-sm" onclick="copyField('apiEntriesUrl')">نسخ</button>
+              </div>
+            </div>
+            <div>
+              <label>3. مفتاح الأمان المطلوب في الهيدر (x-api-key)</label>
+              <div class="row">
+                <input id="apiKeyDisplay" readonly style="direction:ltr;text-align:left">
+                <button class="btn btn-outline btn-sm" onclick="copyField('apiKeyDisplay')">نسخ</button>
+              </div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn btn-success btn-sm" onclick="testLiveApi()">⚡ اختبار إرسال قيد حي عبر API الآن</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadN8nTemplate()">⬇️ تحميل قالب n8n جاهز بالرابط</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>نموذج JSON المعتمد لإرسال القيود والمرفقات من n8n إلى النظام</h3>
+        <pre id="n8nJsonExample"></pre>
       </div>
     </section>
 
     <!-- 6. Users & Audit Log -->
     <section id="users" class="section">
-      <div class="card" style="margin-bottom:16px">
-        <h3>إدارة المستخدمين والصلاحيات</h3>
+      <div class="card no-print">
+        <h3 id="userFormTitle">إدارة المستخدمين والصلاحيات (للمدير فقط)</h3>
+        <input type="hidden" id="editingUserId" value="">
+        <div class="row">
+          <div class="col"><label>الاسم الكامل *</label><input id="uName" placeholder="مثال: خالد العلي"></div>
+          <div class="col"><label>اسم المستخدم *</label><input id="uUsername" placeholder="khalid"></div>
+          <div class="col">
+            <label>الصلاحية</label>
+            <select id="uRole">
+              <option value="admin">مدير النظام (صلاحيات كاملة)</option>
+              <option value="accountant">محاسب (إدخال قيود فقط)</option>
+              <option value="auditor">مدقق (مراجعة وعرض فقط)</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" onclick="saveUser()">حفظ المستخدم</button>
+            <button class="btn btn-outline" id="cancelUserBtn" style="display:none" onclick="resetUserForm()">إلغاء</button>
+          </div>
+        </div>
         <table>
-          <thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الصلاحية</th><th>الحالة</th></tr></thead>
+          <thead><tr><th>#</th><th>الاسم الكامل</th><th>اسم المستخدم</th><th>الصلاحية</th><th>إجراءات</th></tr></thead>
           <tbody id="usersTable"></tbody>
         </table>
       </div>
+
       <div class="card">
-        <h3>سجل التدقيق (Audit Log)</h3>
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h3 style="margin:0">سجل التدقيق الكامل (Audit Log)</h3>
+          <input id="auditSearch" style="width:240px" placeholder="بحث في سجل التدقيق..." oninput="renderAudit()">
+        </div>
         <table>
-          <thead><tr><th>التاريخ والوقت</th><th>المستخدم</th><th>الحركة</th></tr></thead>
+          <thead><tr><th>التاريخ والوقت</th><th>المستخدم</th><th>الدور</th><th>تفاصيل الحركة</th></tr></thead>
           <tbody id="auditTable"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- 7. Settings & Year-End Closing -->
+    <!-- 7. Settings & Fiscal Year Closing -->
     <section id="settings" class="section">
       <div class="card">
-        <h3>الإعدادات العامة للشركة</h3>
+        <h3>الإعدادات العامة للشركة والربط</h3>
         <div class="row" style="margin-bottom:12px">
           <div class="col"><label>اسم الشركة</label><input id="setCompany"></div>
-          <div class="col"><label>العملة الأساسية</label><input id="setCurrency"></div>
-          <div class="col"><label>نسبة ضريبة القيمة المضافة (%)</label><input type="number" id="setVat"></div>
+          <div class="col" style="max-width:160px"><label>العملة الأساسية</label><input id="setCurrency" placeholder="SAR / USD / JOD"></div>
+          <div class="col" style="max-width:180px"><label>ضريبة القيمة المضافة (%)</label><input type="number" step="0.5" id="setVat"></div>
         </div>
-        <div class="row" style="margin-bottom:12px">
+        <div class="row" style="margin-bottom:14px">
           <div class="col"><label>بداية السنة المالية</label><input type="date" id="setStart"></div>
           <div class="col"><label>نهاية السنة المالية</label><input type="date" id="setEnd"></div>
-          <div class="col"><label>مفتاح API للربط مع n8n</label><input id="setApiKey"></div>
+          <div class="col"><label>مفتاح الأمان (API Key)</label><input id="setApiKey" style="direction:ltr;text-align:left"></div>
+          <div class="col"><label>رابط الاستضافة الحي (Live URL)</label><input id="setLiveUrl" style="direction:ltr;text-align:left"></div>
         </div>
-        <button class="btn" onclick="saveSettings()">حفظ الإعدادات</button>
-        <button class="btn btn-danger" style="margin-right:10px" onclick="closeFiscalYear()">إقفال السنة المالية وترحيل الأرباح المبقاة</button>
+        <button class="btn" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+      </div>
+
+      <div class="card" style="border-right:4px solid var(--danger)">
+        <h3>إقفال السنة المالية وترحيل الأرصدة للسنة الجديدة</h3>
+        <p style="font-size:13px;color:var(--muted)">
+          عند الضغط على زر الإقفال، يقوم النظام آلياً بحساب أرصدة جميع حسابات الإيرادات والمصروفات المرحّلة وإنشاء <strong>قيد إقفال رسمي متوازن</strong> لترحيل صافي الربح أو الخسارة إلى حساب <strong>الأرباح المبقاة (3102)</strong>، وتحديث تواريخ السنة المالية للسنة الجديدة مع الحفاظ على الأرصدة الافتتاحية لحسابات الميزانية.
+        </p>
+        <button class="btn btn-danger" onclick="closeFiscalYear()">🔒 إقفال السنة المالية الحالية وترحيل الأرصدة</button>
       </div>
     </section>
   </main>
 
+  <!-- Attachment Preview Modal -->
+  <div id="attModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="attModalTitle">معاينة المرفق</strong>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">إغلاق ✕</button>
+      </div>
+      <div id="attModalBody" style="text-align:center"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
 <script>
+const DEFAULT_LIVE_URL = 'https://al-dhakaa.onrender.com';
 let DB = null;
-let chartInstance = null;
+let activeUser = null;
+let barChart = null;
+let doughnutChart = null;
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.style.display = 'none', 3200);
+}
+
+function fmt(n) {
+  return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function getEffectiveBaseUrl() {
+  if (window.location.origin && window.location.origin.startsWith('http')) {
+    return window.location.origin;
+  }
+  return (DB?.settings?.liveUrl || DEFAULT_LIVE_URL).replace(/\/$/, '');
+}
 
 async function init() {
   document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
   try {
     const res = await fetch('/api/v1/state');
-    if (res.ok) {
-      DB = await res.json();
-      document.getElementById('syncStatus').textContent = '● متصل بالخادم (Live API)';
-    } else throw new Error();
+    if (!res.ok) throw new Error();
+    DB = await res.json();
+    document.getElementById('syncPill').textContent = '● متصل بالخادم الحي (Live API)';
+    document.getElementById('syncPill').classList.remove('offline');
   } catch {
-    const saved = localStorage.getItem('dhakaa_db');
+    const saved = localStorage.getItem('dhakaa_v2_db');
     DB = saved ? JSON.parse(saved) : {
-      settings: { companyName: 'شركة الذكاء المحاسبي', currency: 'SAR', fiscalStart: '2026-01-01', fiscalEnd: '2026-12-31', vatRate: 15, apiKey: 'DHAKAA-SECRET-KEY-2026' },
-      users: [{ id: 1, name: 'مدير النظام', username: 'admin', role: 'admin', active: true }],
+      settings: { companyName: 'شركة الذكاء المحاسبي للتجارة والخدمات', currency: 'SAR', fiscalStart: '2026-01-01', fiscalEnd: '2026-12-31', vatRate: 15, apiKey: 'DHAKAA-SECRET-KEY-2026', liveUrl: DEFAULT_LIVE_URL },
+      users: [
+        { id: 1, name: 'مدير النظام الرئيسي', username: 'admin', role: 'admin', active: true },
+        { id: 2, name: 'أحمد المحاسب', username: 'accountant', role: 'accountant', active: true },
+        { id: 3, name: 'سارة المدققة المالية', username: 'auditor', role: 'auditor', active: true }
+      ],
       accounts: [
-        { code: '1101', name: 'النقدية بالصندوق', group: 'الأصول', type: 'debit', keywords: 'كاش, صندوق' },
-        { code: '1102', name: 'البنك', group: 'الأصول', type: 'debit', keywords: 'بنك, تحويل' },
-        { code: '3101', name: 'رأس المال', group: 'حقوق الملكية', type: 'credit', keywords: 'رأس مال' },
-        { code: '3102', name: 'الأرباح المبقاة', group: 'حقوق الملكية', type: 'credit', keywords: 'أرباح مبقاة' },
-        { code: '4101', name: 'إيرادات المبيعات', group: 'الإيرادات', type: 'credit', keywords: 'مبيعات' },
-        { code: '5203', name: 'مصروف الكهرباء والإنترنت', group: 'المصروفات', type: 'debit', keywords: 'كهرباء, إنترنت' }
+        { code: '1101', name: 'النقدية بالصندوق', group: 'الأصول', type: 'debit', keywords: 'كاش, صندوق, نقدي, نقداً' },
+        { code: '1102', name: 'النقدية بالبنك', group: 'الأصول', type: 'debit', keywords: 'بنك, تحويل بنكي, شيك, بطاقة' },
+        { code: '1103', name: 'العملاء (الذمم المدينة)', group: 'الأصول', type: 'debit', keywords: 'عميل, آجل' },
+        { code: '2101', name: 'الموردون (الذمم الدائنة)', group: 'الالتزامات', type: 'credit', keywords: 'مورد, دائنون' },
+        { code: '2102', name: 'ضريبة القيمة المضافة المستحقة', group: 'الالتزامات', type: 'credit', keywords: 'ضريبة, VAT' },
+        { code: '3101', name: 'رأس المال', group: 'حقوق الملكية', type: 'credit', keywords: 'رأس مال, تأسيس' },
+        { code: '3102', name: 'الأرباح المبقاة', group: 'حقوق الملكية', type: 'credit', keywords: 'أرباح مبقاة, إقفال' },
+        { code: '4101', name: 'إيرادات المبيعات', group: 'الإيرادات', type: 'credit', keywords: 'مبيعات, إيراد' },
+        { code: '5201', name: 'الرواتب والأجور', group: 'المصروفات', type: 'debit', keywords: 'راتب, رواتب' },
+        { code: '5202', name: 'مصروف الإيجار', group: 'المصروفات', type: 'debit', keywords: 'إيجار, مكتب' },
+        { code: '5203', name: 'مصروف الكهرباء والمياه والإنترنت', group: 'المصروفات', type: 'debit', keywords: 'كهرباء, مياه, إنترنت' }
       ],
       entries: [],
       auditLog: [],
-      entryCounter: 1
+      entryCounter: 1,
+      userCounter: 4
     };
-    document.getElementById('syncStatus').textContent = '● وضع محلي (Offline)';
+    document.getElementById('syncPill').textContent = '● وضع محلي (Local Mode)';
+    document.getElementById('syncPill').classList.add('offline');
   }
-  resetEntryLines();
+  activeUser = DB.users[0];
+  document.getElementById('repFrom').value = DB.settings.fiscalStart;
+  document.getElementById('repTo').value = DB.settings.fiscalEnd;
+  resetEntryForm();
   renderAll();
 }
 
 async function persist() {
-  localStorage.setItem('dhakaa_db', JSON.stringify(DB));
+  localStorage.setItem('dhakaa_v2_db', JSON.stringify(DB));
   try {
     await fetch('/api/v1/state', {
       method: 'POST',
@@ -302,25 +596,53 @@ async function persist() {
   } catch {}
 }
 
-function currentRole() { return document.getElementById('roleSwitcher').value; }
 function logAction(action) {
-  DB.auditLog.unshift({ time: new Date().toISOString(), user: currentRole(), action });
+  DB.auditLog.unshift({
+    time: new Date().toISOString(),
+    user: activeUser?.name || 'النظام',
+    role: activeUser?.role || 'admin',
+    action
+  });
+}
+
+function isAdmin() { return activeUser?.role === 'admin'; }
+function isAuditor() { return activeUser?.role === 'auditor'; }
+
+function onUserSwitch() {
+  const uid = Number(document.getElementById('activeUserSelect').value);
+  activeUser = DB.users.find(u => u.id === uid) || DB.users[0];
+  renderAll();
+  toast(`تم التبديل إلى: ${activeUser.name}`);
 }
 
 function showTab(id, btn) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  const targetBtn = btn || document.querySelector(`nav button[data-tab="${id}"]`);
+  if (targetBtn) targetBtn.classList.add('active');
   if (id === 'reports') renderReport();
 }
 
-function getPostedEntries() { return DB.entries.filter(e => e.status === 'posted'); }
+function goToPending() {
+  document.getElementById('entryStatusFilter').value = 'pending_all';
+  showTab('entries');
+  renderEntries();
+}
 
-function calcAccountBalances() {
+function getPostedEntries(fromDate = null, toDate = null) {
+  return DB.entries.filter(e => {
+    if (e.status !== 'posted') return false;
+    if (fromDate && e.date < fromDate) return false;
+    if (toDate && e.date > toDate) return false;
+    return true;
+  });
+}
+
+function calcBalances(entriesList) {
   const map = {};
   DB.accounts.forEach(a => map[a.code] = { ...a, debit: 0, credit: 0, balance: 0 });
-  getPostedEntries().forEach(e => {
+  entriesList.forEach(e => {
     e.lines.forEach(l => {
       if (map[l.accountCode]) {
         map[l.accountCode].debit += Number(l.debit || 0);
@@ -335,141 +657,280 @@ function calcAccountBalances() {
 }
 
 function renderAll() {
+  // User switcher
+  const sel = document.getElementById('activeUserSelect');
+  sel.innerHTML = DB.users.map(u => {
+    const rLabel = u.role === 'admin' ? 'مدير النظام' : u.role === 'accountant' ? 'محاسب' : 'مدقق';
+    return `<option value="${u.id}" ${activeUser && u.id === activeUser.id ? 'selected' : ''}>${u.name} (${rLabel})</option>`;
+  }).join('');
+
   document.getElementById('companyTitle').textContent = DB.settings.companyName;
-  const baseUrl = window.location.origin;
+  document.getElementById('fiscalInfo').textContent = `السنة المالية: ${DB.settings.fiscalStart} إلى ${DB.settings.fiscalEnd} | العملة: ${DB.settings.currency} | الضريبة: ${DB.settings.vatRate}%`;
+
+  // API & n8n URLs
+  const baseUrl = getEffectiveBaseUrl();
   document.getElementById('apiAccountsUrl').value = `${baseUrl}/api/v1/accounts`;
   document.getElementById('apiEntriesUrl').value = `${baseUrl}/api/v1/entries`;
   document.getElementById('apiKeyDisplay').value = DB.settings.apiKey;
+  document.getElementById('n8nJsonExample').textContent = JSON.stringify({
+    date: new Date().toISOString().split('T')[0],
+    description: "سداد فاتورة كهرباء وإنترنت المكتب نقداً",
+    uncertain_account: false,
+    lines: [
+      { accountCode: "5203", debit: 250, credit: 0, note: "فاتورة الكهرباء" },
+      { accountCode: "1101", debit: 0, credit: 250, note: "دفع من الصندوق" }
+    ],
+    attachment: {
+      name: "invoice.pdf",
+      mimeType: "application/pdf",
+      base64: "JVBERi0xLjQK..."
+    }
+  }, null, 2);
 
-  // Settings fields
+  // Settings form
   document.getElementById('setCompany').value = DB.settings.companyName;
   document.getElementById('setCurrency').value = DB.settings.currency;
   document.getElementById('setVat').value = DB.settings.vatRate;
   document.getElementById('setStart').value = DB.settings.fiscalStart;
   document.getElementById('setEnd').value = DB.settings.fiscalEnd;
   document.getElementById('setApiKey').value = DB.settings.apiKey;
+  document.getElementById('setLiveUrl').value = DB.settings.liveUrl || DEFAULT_LIVE_URL;
 
-  // KPIs
-  const bal = calcAccountBalances();
+  // Next entry number badge
+  document.getElementById('nextEntryNumberBadge').textContent = `القيد القادم: JV-${String(DB.entryCounter).padStart(4, '0')}`;
+
+  // Dashboard KPIs
+  const bal = calcBalances(getPostedEntries());
   const cash = (bal['1101']?.balance || 0) + (bal['1102']?.balance || 0);
   const rev = Object.values(bal).filter(a => a.group === 'الإيرادات').reduce((s, a) => s + a.balance, 0);
   const exp = Object.values(bal).filter(a => a.group === 'المصروفات').reduce((s, a) => s + a.balance, 0);
   const net = rev - exp;
-  const cur = DB.settings.currency;
-  document.getElementById('kpiCash').textContent = `${cash.toLocaleString()} ${cur}`;
-  document.getElementById('kpiRev').textContent = `${rev.toLocaleString()} ${cur}`;
-  document.getElementById('kpiExp').textContent = `${exp.toLocaleString()} ${cur}`;
-  document.getElementById('kpiNet').textContent = `${net.toLocaleString()} ${cur}`;
+  const assets = Object.values(bal).filter(a => a.group === 'الأصول').reduce((s, a) => s + a.balance, 0);
+  const liab = Object.values(bal).filter(a => a.group === 'الالتزامات').reduce((s, a) => s + a.balance, 0);
+  const eq = Object.values(bal).filter(a => a.group === 'حقوق الملكية').reduce((s, a) => s + a.balance, 0) + net;
 
-  // Pending badge
-  const pendingCount = DB.entries.filter(e => e.status !== 'posted').length;
+  const cur = DB.settings.currency;
+  document.getElementById('kpiCash').textContent = `${fmt(cash)} ${cur}`;
+  document.getElementById('kpiRev').textContent = `${fmt(rev)} ${cur}`;
+  document.getElementById('kpiExp').textContent = `${fmt(exp)} ${cur}`;
+  document.getElementById('kpiNet').textContent = `${fmt(net)} ${cur}`;
+
+  // Pending Alert
+  const pendingList = DB.entries.filter(e => e.status !== 'posted');
   const badge = document.getElementById('pendingBadge');
-  const alertBox = document.getElementById('pendingAlert');
-  if (pendingCount > 0) {
-    badge.style.display = 'inline'; badge.textContent = pendingCount;
-    alertBox.style.display = 'block';
-    alertBox.textContent = `تنبيه: يوجد (${pendingCount}) قيود معلقة أو مسودات بانتظار مراجعة واعتماد مدير النظام.`;
+  const alertBar = document.getElementById('pendingAlert');
+  if (pendingList.length > 0) {
+    badge.style.display = 'inline-block';
+    badge.textContent = pendingList.length;
+    alertBar.style.display = 'flex';
+    document.getElementById('pendingAlertText').textContent = `⚠️ تنبيه رقابي: يوجد (${pendingList.length}) قيد معلق / مسودة بانتظار مراجعة واعتماد مدير النظام قبل التأثير على الأرصدة.`;
   } else {
-    badge.style.display = 'none'; alertBox.style.display = 'none';
+    badge.style.display = 'none';
+    alertBar.style.display = 'none';
   }
 
-  // Chart
-  const ctx = document.getElementById('financeChart');
-  if (chartInstance) chartInstance.destroy();
-  chartInstance = new Chart(ctx, {
+  // Charts
+  if (barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('barChart'), {
     type: 'bar',
     data: {
       labels: ['النقدية والبنوك', 'الإيرادات', 'المصروفات', 'صافي الربح'],
-      datasets: [{ label: cur, data: [cash, rev, exp, net], backgroundColor: ['#0f4c81', '#16a34a', '#dc2626', '#0d9488'] }]
+      datasets: [{ label: cur, data: [cash, rev, exp, net], backgroundColor: ['#0f4c81', '#16a34a', '#dc2626', '#0d9488'], borderRadius: 8 }]
+    },
+    options: { plugins: { legend: { display: false } } }
+  });
+
+  if (doughnutChart) doughnutChart.destroy();
+  doughnutChart = new Chart(document.getElementById('doughnutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['الأصول', 'الالتزامات', 'حقوق الملكية + صافي الربح'],
+      datasets: [{ data: [Math.max(assets, 0), Math.max(liab, 0), Math.max(eq, 0)], backgroundColor: ['#0f4c81', '#f59e0b', '#0d9488'] }]
     }
   });
 
-  // Accounts table
-  document.getElementById('accountsTable').innerHTML = DB.accounts.map(a => `
-    <tr>
-      <td><strong>${a.code}</strong></td><td>${a.name}</td><td>${a.group}</td><td>${a.keywords || ''}</td>
-      <td><button class="btn btn-danger" onclick="deleteAccount('${a.code}')">حذف</button></td>
-    </tr>
-  `).join('');
-
-  // Report account selector
-  document.getElementById('reportAccount').innerHTML = DB.accounts.map(a => `<option value="${a.code}">${a.code} - ${a.name}</option>`).join('');
-
-  // Entries table
-  const role = currentRole();
-  document.getElementById('entriesTable').innerHTML = DB.entries.map(e => {
+  // Recent entries
+  document.getElementById('recentEntriesTable').innerHTML = DB.entries.slice(0, 6).map(e => {
     const total = e.lines.reduce((s, l) => s + Number(l.debit || 0), 0);
-    const stText = e.status === 'posted' ? '<span class="status-posted">مرحّل ومعتمد</span>' :
-                   e.status === 'draft' ? '<span class="status-draft">مسودة (تحتاج مراجعة)</span>' :
-                   '<span class="status-pending">بانتظار موافقة المدير</span>';
-    const att = e.attachment ? `<a href="${e.attachment.dataUrl}" target="_blank">معاينة (${e.attachment.name})</a>` : '—';
-    let actions = `<button class="btn btn-outline" onclick="printVoucher('${e.id}')">طباعة A4</button> `;
-    if (e.status !== 'posted' && role === 'admin') {
-      actions += `<button class="btn btn-success" onclick="approveEntry('${e.id}')">اعتماد وترحيل</button> `;
-      actions += `<button class="btn btn-danger" onclick="deleteEntry('${e.id}')">حذف</button>`;
-    } else if (e.status === 'posted' && role === 'admin') {
-      actions += `<button class="btn btn-warning" onclick="reverseEntry('${e.id}')">إنشاء قيد عكسي</button>`;
-    }
-    return `<tr><td><strong>${e.id}</strong></td><td>${e.date}</td><td>${e.description}</td><td>${total.toLocaleString()}</td><td>${e.source}</td><td>${stText}</td><td>${att}</td><td>${actions}</td></tr>`;
-  }).join('');
+    return `<tr><td><strong>${e.id}</strong></td><td>${e.date}</td><td>${e.description}</td><td>${fmt(total)} ${cur}</td><td>${sourceBadge(e.source)}</td><td>${statusBadge(e.status)}</td></tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">لا توجد قيود بعد</td></tr>';
 
-  // Users & Audit
-  document.getElementById('usersTable').innerHTML = DB.users.map(u => `<tr><td>${u.name}</td><td>${u.username}</td><td>${u.role}</td><td>نشط</td></tr>`).join('');
-  document.getElementById('auditTable').innerHTML = DB.auditLog.slice(0, 50).map(l => `<tr><td>${new Date(l.time).toLocaleString('ar-EG')}</td><td>${l.user}</td><td>${l.action}</td></tr>`).join('');
+  renderAccounts();
+  renderEntries();
+  renderUsers();
+  renderAudit();
+  document.getElementById('reportAccount').innerHTML = DB.accounts.map(a => `<option value="${a.code}">${a.code} - ${a.name}</option>`).join('');
 }
 
-function addAccount() {
-  if (currentRole() === 'auditor') return alert('المدقق للمراجعة فقط');
+function statusBadge(st) {
+  if (st === 'posted') return '<span class="tag tag-posted">✔ مرحّل ومعتمد</span>';
+  if (st === 'draft') return '<span class="tag tag-draft">⚠ مسودة للمراجعة</span>';
+  return '<span class="tag tag-pending">⏳ بانتظار موافقة المدير</span>';
+}
+
+function sourceBadge(src) {
+  if (src === 'n8n_ai' || src === 'ai_builtin') return '<span class="tag tag-ai">🤖 ذكاء اصطناعي</span>';
+  if (src === 'reverse') return '<span class="tag tag-reverse">↩ قيد عكسي</span>';
+  if (src === 'closing') return '<span class="tag tag-pending">🔒 قيد إقفال</span>';
+  return '<span class="tag tag-manual">✍ إدخال يدوي</span>';
+}
+
+/* --- Chart of Accounts --- */
+function renderAccounts() {
+  const bal = calcBalances(getPostedEntries());
+  const grp = document.getElementById('accFilterGroup').value;
+  const q = document.getElementById('accSearch').value.trim().toLowerCase();
+  const filtered = DB.accounts.filter(a => {
+    if (grp !== 'ALL' && a.group !== grp) return false;
+    if (q && !(`${a.code} ${a.name} ${a.keywords || ''}`.toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((a, b) => a.code.localeCompare(b.code));
+
+  document.getElementById('accCount').textContent = filtered.length;
+  document.getElementById('accountsTable').innerHTML = filtered.map(a => {
+    const b = bal[a.code]?.balance || 0;
+    const nature = (a.group === 'الأصول' || a.group === 'المصروفات') ? 'مدين' : 'دائن';
+    const actions = isAuditor() ? '—' : `
+      <button class="btn btn-outline btn-sm" onclick="editAccount('${a.code}')">تعديل</button>
+      ${isAdmin() ? `<button class="btn btn-danger btn-sm" onclick="deleteAccount('${a.code}')">حذف</button>` : ''}
+    `;
+    return `<tr>
+      <td><strong>${a.code}</strong></td>
+      <td>${a.name}</td>
+      <td>${a.group}</td>
+      <td>${nature}</td>
+      <td style="color:var(--muted);font-size:12px">${a.keywords || '—'}</td>
+      <td><strong>${fmt(b)}</strong></td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('');
+}
+
+function saveAccount() {
+  if (isAuditor()) return alert('صلاحية المدقق للمراجعة والعرض فقط.');
+  const orig = document.getElementById('editingAccOriginalCode').value;
   const code = document.getElementById('accCode').value.trim();
   const name = document.getElementById('accName').value.trim();
   const group = document.getElementById('accGroup').value;
   const keywords = document.getElementById('accKeywords').value.trim();
-  if (!code || !name) return alert('أدخل الكود والاسم');
-  if (DB.accounts.some(a => a.code === code)) return alert('رقم الحساب موجود مسبقاً');
-  DB.accounts.push({ code, name, group, type: (group==='الأصول'||group==='المصروفات')?'debit':'credit', keywords });
-  logAction(`إضافة حساب جديد: ${code} - ${name}`);
+  if (!code || !name) return alert('يرجى إدخال رقم الحساب واسمه.');
+
+  const type = (group === 'الأصول' || group === 'المصروفات') ? 'debit' : 'credit';
+  if (orig) {
+    const acc = DB.accounts.find(a => a.code === orig);
+    if (!acc) return;
+    acc.name = name; acc.group = group; acc.type = type; acc.keywords = keywords;
+    logAction(`تعديل بيانات الحساب ${orig} - ${name}`);
+    toast('تم تحديث بيانات الحساب');
+  } else {
+    if (DB.accounts.some(a => a.code === code)) return alert('رقم الحساب موجود مسبقاً!');
+    DB.accounts.push({ code, name, group, type, keywords });
+    logAction(`إضافة حساب جديد في شجرة الحسابات: ${code} - ${name}`);
+    toast('تمت إضافة الحساب بنجاح');
+  }
+  resetAccForm();
   persist(); renderAll();
+}
+
+function editAccount(code) {
+  const acc = DB.accounts.find(a => a.code === code);
+  if (!acc) return;
+  document.getElementById('editingAccOriginalCode').value = acc.code;
+  document.getElementById('accCode').value = acc.code;
+  document.getElementById('accCode').disabled = true;
+  document.getElementById('accName').value = acc.name;
+  document.getElementById('accGroup').value = acc.group;
+  document.getElementById('accKeywords').value = acc.keywords || '';
+  document.getElementById('accFormTitle').textContent = `تعديل الحساب (${acc.code})`;
+  document.getElementById('accCancelBtn').style.display = 'inline-flex';
+}
+
+function resetAccForm() {
+  document.getElementById('editingAccOriginalCode').value = '';
+  document.getElementById('accCode').disabled = false;
+  document.getElementById('accCode').value = '';
+  document.getElementById('accName').value = '';
+  document.getElementById('accKeywords').value = '';
+  document.getElementById('accFormTitle').textContent = 'إضافة / تعديل حساب في شجرة الحسابات (IFRS)';
+  document.getElementById('accCancelBtn').style.display = 'none';
 }
 
 function deleteAccount(code) {
-  if (currentRole() !== 'admin') return alert('الحذف متاح لمدير النظام فقط');
+  if (!isAdmin()) return alert('حذف الحسابات متاح لمدير النظام فقط.');
   const used = DB.entries.some(e => e.lines.some(l => l.accountCode === code));
-  if (used) return alert('لا يمكن حذف حساب عليه حركات مالية!');
+  if (used) return alert('⛔ ضابط محاسبي: يُمنع حذف أي حساب عليه حركات مالية مسجلة في النظام.');
+  if (!confirm(`هل أنت متأكد من حذف الحساب ${code}؟`)) return;
   DB.accounts = DB.accounts.filter(a => a.code !== code);
-  logAction(`حذف الحساب ${code}`);
-  persist(); renderAll();
+  logAction(`حذف الحساب ${code} من شجرة الحسابات`);
+  persist(); renderAll(); toast('تم حذف الحساب');
 }
 
-function resetEntryLines() {
+/* --- Journal Entries --- */
+function resetEntryForm() {
+  document.getElementById('editingEntryId').value = '';
+  document.getElementById('entryFormTitle').textContent = 'إدخال قيد يومي جديد (ترقيم تسلسلي تلقائي)';
+  document.getElementById('saveEntryBtn').textContent = 'حفظ القيد (بانتظار موافقة المدير)';
+  document.getElementById('cancelEditEntryBtn').style.display = 'none';
+  document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('entryDesc').value = '';
+  document.getElementById('entryFile').value = '';
   document.getElementById('entryLinesContainer').innerHTML = '';
   addEntryLine(); addEntryLine();
+  updateEntryBalance();
 }
 
-function addEntryLine() {
-  const opts = DB.accounts.map(a => `<option value="${a.code}">${a.code} - ${a.name}</option>`).join('');
+function addEntryLine(lineData = null) {
+  const opts = DB.accounts.map(a => `<option value="${a.code}" ${lineData && lineData.accountCode === a.code ? 'selected' : ''}>${a.code} - ${a.name}</option>`).join('');
   const div = document.createElement('div');
   div.className = 'row entry-line';
   div.style.marginBottom = '8px';
   div.innerHTML = `
     <div class="col" style="flex:2"><select class="l-acc">${opts}</select></div>
-    <div class="col"><input type="number" class="l-deb" placeholder="مدين" value="0" oninput="updateSums()"></div>
-    <div class="col"><input type="number" class="l-cred" placeholder="دائن" value="0" oninput="updateSums()"></div>
+    <div class="col" style="max-width:140px"><input type="number" step="0.01" min="0" class="l-deb" placeholder="مدين" value="${lineData ? lineData.debit : ''}" oninput="updateEntryBalance()"></div>
+    <div class="col" style="max-width:140px"><input type="number" step="0.01" min="0" class="l-cred" placeholder="دائن" value="${lineData ? lineData.credit : ''}" oninput="updateEntryBalance()"></div>
+    <div class="col"><input type="text" class="l-note" placeholder="ملاحظة السطر (اختياري)" value="${lineData?.note || ''}"></div>
+    <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove();updateEntryBalance()">✕</button>
   `;
   document.getElementById('entryLinesContainer').appendChild(div);
+  updateEntryBalance();
 }
 
-function updateSums() {
+function updateEntryBalance() {
   let d = 0, c = 0;
   document.querySelectorAll('.entry-line').forEach(r => {
     d += Number(r.querySelector('.l-deb').value || 0);
     c += Number(r.querySelector('.l-cred').value || 0);
   });
-  document.getElementById('sumDebit').textContent = d.toLocaleString();
-  document.getElementById('sumCredit').textContent = c.toLocaleString();
+  document.getElementById('sumDebit').textContent = fmt(d);
+  document.getElementById('sumCredit').textContent = fmt(c);
+  const box = document.getElementById('balanceBox');
+  const txt = document.getElementById('balanceStateText');
+  if (d > 0 && Math.abs(d - c) < 0.005) {
+    box.className = 'balance-box balance-ok';
+    txt.textContent = '✔ القيد متوازن';
+  } else {
+    box.className = 'balance-box balance-bad';
+    txt.textContent = `✖ فارق: ${fmt(Math.abs(d - c))}`;
+  }
+}
+
+function applyVatQuick() {
+  const vat = Number(DB.settings.vatRate || 0);
+  if (vat <= 0) return alert('نسبة الضريبة في الإعدادات تساوي 0%.');
+  const rows = document.querySelectorAll('.entry-line');
+  if (!rows.length) return;
+  const baseAmt = Number(rows[0].querySelector('.l-deb').value || rows[0].querySelector('.l-cred').value || 0);
+  if (baseAmt <= 0) return alert('أدخل المبلغ في السطر الأول أولاً لحساب الضريبة منه.');
+  const vatAmt = Number((baseAmt * (vat / 100)).toFixed(2));
+  addEntryLine({ accountCode: '2102', debit: 0, credit: vatAmt, note: `ضريبة القيمة المضافة ${vat}%` });
+  toast(`تمت إضافة سطر ضريبة القيمة المضافة (${vatAmt})`);
 }
 
 function saveEntry() {
-  if (currentRole() === 'auditor') return alert('صلاحية المدقق للمراجعة فقط');
+  if (isAuditor()) return alert('⛔ المدقق صلاحيته مراجعة وعرض فقط ولا يمكنه إنشاء أو تعديل القيود.');
+  const editingId = document.getElementById('editingEntryId').value;
+  if (editingId && !isAdmin()) return alert('تعديل القيود المعلقة قبل الترحيل متاح لمدير النظام فقط.');
+
   const date = document.getElementById('entryDate').value;
   const description = document.getElementById('entryDesc').value.trim();
   const lines = [];
@@ -477,150 +938,606 @@ function saveEntry() {
   document.querySelectorAll('.entry-line').forEach(r => {
     const debit = Number(r.querySelector('.l-deb').value || 0);
     const credit = Number(r.querySelector('.l-cred').value || 0);
+    const accountCode = r.querySelector('.l-acc').value;
+    const note = r.querySelector('.l-note').value.trim();
     if (debit > 0 || credit > 0) {
-      lines.push({ accountCode: r.querySelector('.l-acc').value, debit, credit });
+      lines.push({ accountCode, debit, credit, note });
       d += debit; c += credit;
     }
   });
-  if (lines.length < 2 || Math.abs(d - c) > 0.001 || d <= 0) {
-    return alert('خطأ محاسبي: القيد غير متوازن! يجب أن يتساوى إجمالي المدين مع إجمالي الدائن.');
+
+  if (lines.length < 2) return alert('⛔ يجب أن يحتوي القيد المحاسبي على سطرين على الأقل.');
+  if (Math.abs(d - c) > 0.005 || d <= 0) {
+    return alert(`⛔ شرط توازن القيد: لا يمكن حفظ قيد غير متوازن!\nإجمالي المدين (${fmt(d)}) ≠ إجمالي الدائن (${fmt(c)}).`);
   }
+
   const fileInput = document.getElementById('entryFile');
-  const finish = (attachment) => {
-    const id = `JV-${String(DB.entryCounter++).padStart(4, '0')}`;
-    DB.entries.unshift({ id, date, description: description || 'قيد يومي', status: 'pending', source: 'manual', createdBy: currentRole(), createdAt: new Date().toISOString(), attachment, lines });
-    logAction(`إنشاء قيد جديد ${id} بانتظار الاعتماد`);
-    persist(); resetEntryLines(); document.getElementById('entryDesc').value = ''; fileInput.value = ''; renderAll();
+  const finalize = (attachment) => {
+    if (editingId) {
+      const target = DB.entries.find(x => x.id === editingId);
+      if (!target || target.status === 'posted') return alert('يُمنع تعديل القيد بعد الترحيل!');
+      target.date = date;
+      target.description = description || target.description;
+      target.lines = lines;
+      if (attachment) target.attachment = attachment;
+      target.status = 'pending';
+      logAction(`تعديل القيد المعلق ${editingId} قبل الاعتماد`);
+      toast(`تم تحديث القيد ${editingId} بنجاح`);
+    } else {
+      const id = `JV-${String(DB.entryCounter++).padStart(4, '0')}`;
+      DB.entries.unshift({
+        id,
+        date,
+        description: description || 'قيد يومي',
+        status: 'pending',
+        source: 'manual',
+        createdBy: activeUser.name,
+        approvedBy: null,
+        createdAt: new Date().toISOString(),
+        attachment,
+        lines
+      });
+      logAction(`إنشاء قيد يومي جديد ${id} بقيمة ${fmt(d)} (بانتظار موافقة المدير)`);
+      toast(`تم حفظ القيد ${id} وهو الآن بانتظار موافقة مدير النظام`);
+    }
+    persist(); resetEntryForm(); renderAll();
   };
+
   if (fileInput.files[0]) {
+    const f = fileInput.files[0];
     const reader = new FileReader();
-    reader.onload = () => finish({ name: fileInput.files[0].name, dataUrl: reader.result });
-    reader.readAsDataURL(fileInput.files[0]);
-  } else finish(null);
+    reader.onload = () => finalize({ name: f.name, mimeType: f.type, dataUrl: reader.result });
+    reader.readAsDataURL(f);
+  } else {
+    finalize(null);
+  }
+}
+
+function editPendingEntry(id) {
+  if (!isAdmin()) return alert('تعديل القيود قبل الاعتماد متاح لمدير النظام فقط.');
+  const e = DB.entries.find(x => x.id === id);
+  if (!e) return;
+  if (e.status === 'posted') return alert('⛔ يُمنع تعديل أي قيد بعد اعتماده وترحيله؛ استخدم زر إنشاء قيد عكسي.');
+  document.getElementById('editingEntryId').value = e.id;
+  document.getElementById('entryFormTitle').textContent = `تعديل القيد المعلق رقم ${e.id} قبل الترحيل`;
+  document.getElementById('saveEntryBtn').textContent = 'حفظ تعديلات القيد';
+  document.getElementById('cancelEditEntryBtn').style.display = 'inline-flex';
+  document.getElementById('entryDate').value = e.date;
+  document.getElementById('entryDesc').value = e.description;
+  document.getElementById('entryLinesContainer').innerHTML = '';
+  e.lines.forEach(l => addEntryLine(l));
+  document.getElementById('entryFormCard').scrollIntoView({ behavior: 'smooth' });
 }
 
 function approveEntry(id) {
+  if (!isAdmin()) return alert('⛔ اعتماد وترحيل القيود متاح لمدير النظام فقط.');
   const e = DB.entries.find(x => x.id === id);
   if (!e) return;
+  const d = e.lines.reduce((s, l) => s + Number(l.debit || 0), 0);
+  const c = e.lines.reduce((s, l) => s + Number(l.credit || 0), 0);
+  if (Math.abs(d - c) > 0.005) return alert('القيد غير متوازن ولا يمكن ترحيله!');
   e.status = 'posted';
-  logAction(`اعتماد وترحيل القيد ${id}`);
-  persist(); renderAll();
+  e.approvedBy = activeUser.name;
+  logAction(`اعتماد وترحيل القيد ${id} بشكل رسمي`);
+  persist(); renderAll(); toast(`تم اعتماد وترحيل القيد ${id} بنجاح`);
 }
 
 function deleteEntry(id) {
+  if (!isAdmin()) return alert('الحذف متاح لمدير النظام فقط.');
   const e = DB.entries.find(x => x.id === id);
-  if (e && e.status === 'posted') return alert('يُمنع حذف أي قيد بعد اعتماده وترحيله!');
+  if (e && e.status === 'posted') return alert('⛔ يُمنع حذف أي قيد بعد اعتماده وترحيله! استخدم زر (إنشاء قيد عكسي).');
+  if (!confirm(`حذف القيد غير المرحّل ${id}؟`)) return;
   DB.entries = DB.entries.filter(x => x.id !== id);
   logAction(`حذف القيد غير المرحّل ${id}`);
-  persist(); renderAll();
+  persist(); renderAll(); toast(`تم حذف القيد ${id}`);
 }
 
 function reverseEntry(id) {
+  if (!isAdmin()) return alert('إنشاء القيد العكسي متاح لمدير النظام فقط.');
   const orig = DB.entries.find(x => x.id === id);
-  if (!orig) return;
+  if (!orig || orig.status !== 'posted') return;
+  if (!confirm(`هل تريد إنشاء قيد عكسي معتمد لإلغاء أثر القيد ${orig.id}؟`)) return;
   const newId = `JV-${String(DB.entryCounter++).padStart(4, '0')}`;
   DB.entries.unshift({
     id: newId,
     date: new Date().toISOString().split('T')[0],
-    description: `قيد عكسي لتصحيح القيد رقم ${orig.id}`,
+    description: `قيد عكسي (Reverse Entry) لتصحيح القيد رقم ${orig.id} — ${orig.description}`,
     status: 'posted',
     source: 'reverse',
-    createdBy: currentRole(),
+    createdBy: activeUser.name,
+    approvedBy: activeUser.name,
     createdAt: new Date().toISOString(),
     attachment: null,
-    lines: orig.lines.map(l => ({ accountCode: l.accountCode, debit: l.credit, credit: l.debit }))
+    lines: orig.lines.map(l => ({ accountCode: l.accountCode, debit: l.credit, credit: l.debit, note: `عكس ${orig.id}` }))
   });
-  logAction(`إنشاء قيد عكسي ${newId} للقيد ${orig.id}`);
-  persist(); renderAll();
+  logAction(`إنشاء قيد عكسي ${newId} لتصحيح القيد المرحّل ${orig.id}`);
+  persist(); renderAll(); toast(`تم إنشاء القيد العكسي ${newId} وترحيله`);
+}
+
+function previewAttachment(id) {
+  const e = DB.entries.find(x => x.id === id);
+  if (!e || !e.attachment) return;
+  const att = e.attachment;
+  document.getElementById('attModalTitle').textContent = `مرفق القيد ${e.id} — ${att.name}`;
+  const isPdf = (att.mimeType && att.mimeType.includes('pdf')) || (att.name && att.name.toLowerCase().endsWith('.pdf'));
+  document.getElementById('attModalBody').innerHTML = isPdf
+    ? `<iframe src="${att.dataUrl}" style="width:100%;height:70vh;border:none;border-radius:8px"></iframe>`
+    : `<img src="${att.dataUrl}" style="max-width:100%;max-height:70vh;border-radius:10px;border:1px solid var(--border)" />`;
+  document.getElementById('attModal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('attModal').classList.remove('open'); }
+
+function renderEntries() {
+  const filter = document.getElementById('entryStatusFilter').value;
+  const q = document.getElementById('entrySearch').value.trim().toLowerCase();
+  const list = DB.entries.filter(e => {
+    if (filter === 'pending_all' && e.status === 'posted') return false;
+    if (filter === 'posted' && e.status !== 'posted') return false;
+    if (q && !(`${e.id} ${e.description}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  document.getElementById('entriesTable').innerHTML = list.map(e => {
+    const total = e.lines.reduce((s, l) => s + Number(l.debit || 0), 0);
+    const linesSummary = e.lines.map(l => {
+      const acc = DB.accounts.find(a => a.code === l.accountCode);
+      const side = l.debit > 0 ? `مدين ${fmt(l.debit)}` : `دائن ${fmt(l.credit)}`;
+      return `<div style="font-size:11px;color:var(--muted)">• ${l.accountCode} ${acc ? acc.name : '(حساب غير معرف)'}: <strong>${side}</strong></div>`;
+    }).join('');
+    const attCell = e.attachment
+      ? `<button class="btn btn-outline btn-sm" onclick="previewAttachment('${e.id}')">📎 معاينة</button>`
+      : '<span style="color:var(--muted)">—</span>';
+
+    let btns = `<button class="btn btn-outline btn-sm" onclick="printVoucher('${e.id}')">🖨️ A4</button> `;
+    if (e.status !== 'posted' && isAdmin()) {
+      btns += `<button class="btn btn-success btn-sm" onclick="approveEntry('${e.id}')">✔ اعتماد</button> `;
+      btns += `<button class="btn btn-sm" onclick="editPendingEntry('${e.id}')">تعديل</button> `;
+      btns += `<button class="btn btn-danger btn-sm" onclick="deleteEntry('${e.id}')">حذف</button>`;
+    } else if (e.status === 'posted' && isAdmin()) {
+      btns += `<button class="btn btn-warning btn-sm" onclick="reverseEntry('${e.id}')">↩ قيد عكسي</button>`;
+    }
+
+    return `<tr>
+      <td><strong>${e.id}</strong></td>
+      <td style="white-space:nowrap">${e.date}</td>
+      <td><strong>${e.description}</strong>${linesSummary}</td>
+      <td><strong>${fmt(total)}</strong></td>
+      <td>${sourceBadge(e.source)}</td>
+      <td>${statusBadge(e.status)}</td>
+      <td>${attCell}</td>
+      <td style="white-space:nowrap">${btns}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">لا توجد قيود مطابقة للبحث</td></tr>';
 }
 
 function printVoucher(id) {
   const e = DB.entries.find(x => x.id === id);
   if (!e) return;
+  const dSum = e.lines.reduce((s, l) => s + Number(l.debit || 0), 0);
+  const cSum = e.lines.reduce((s, l) => s + Number(l.credit || 0), 0);
   const rows = e.lines.map(l => {
     const acc = DB.accounts.find(a => a.code === l.accountCode);
-    return `<tr><td>${l.accountCode} - ${acc ? acc.name : ''}</td><td>${l.debit}</td><td>${l.credit}</td></tr>`;
+    return `<tr><td>${l.accountCode}</td><td>${acc ? acc.name : ''}</td><td>${l.note || ''}</td><td>${fmt(l.debit)}</td><td>${fmt(l.credit)}</td></tr>`;
   }).join('');
   const w = window.open('', '_blank');
-  w.document.write(`<html dir="rtl" lang="ar"><head><title>سند قيد ${e.id}</title><style>body{font-family:Cairo,sans-serif;padding:30px}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #333;padding:8px;text-align:right}</style></head><body><h2>${DB.settings.companyName}</h2><h3>سند قيد يومي رقم: ${e.id} | التاريخ: ${e.date}</h3><p>البيان: ${e.description}</p><table><thead><tr><th>الحساب</th><th>مدين</th><th>دائن</th></tr></thead><tbody>${rows}</tbody></table><script>window.print()<\/script></body></html>`);
+  w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>سند قيد ${e.id}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      body{font-family:Cairo,sans-serif;padding:35px;color:#0f172a}
+      .hdr{display:flex;justify-content:space-between;border-bottom:3px solid #0f4c81;padding-bottom:14px;margin-bottom:20px}
+      table{width:100%;border-collapse:collapse;margin:20px 0}
+      th,td{border:1px solid #cbd5e1;padding:10px;text-align:right;font-size:13px}
+      th{background:#f1f5f9}
+      .sigs{display:flex;justify-content:space-between;margin-top:60px;text-align:center}
+      .sigs div{width:30%;border-top:1px solid #333;padding-top:8px}
+    </style></head><body>
+    <div class="hdr">
+      <div><h2 style="margin:0;color:#0f4c81">${DB.settings.companyName}</h2><div>نظام الذكاء المحاسبي</div></div>
+      <div style="text-align:left"><strong>سند قيد يومي رسمي</strong><div>رقم السند: ${e.id}</div><div>التاريخ: ${e.date}</div></div>
+    </div>
+    <p><strong>البيان:</strong> ${e.description}</p>
+    <p><strong>الحالة:</strong> ${e.status === 'posted' ? 'مرحّل ومعتمد' : 'بانتظار الاعتماد'} | <strong>العملة:</strong> ${DB.settings.currency}</p>
+    <table><thead><tr><th>رقم الحساب</th><th>اسم الحساب</th><th>البيان الفرعي</th><th>مدين</th><th>دائن</th></tr></thead>
+    <tbody>${rows}<tr style="font-weight:700;background:#f8fafc"><td colspan="3">الإجمالي</td><td>${fmt(dSum)}</td><td>${fmt(cSum)}</td></tr></tbody></table>
+    <div class="sigs"><div>أعدّه: ${e.createdBy || ''}</div><div>راجعه المدقق</div><div>اعتمده مدير النظام: ${e.approvedBy || ''}</div></div>
+    <script>setTimeout(()=>window.print(), 300)<\/script></body></html>`);
   w.document.close();
 }
 
+/* --- 5 Financial Reports --- */
 function renderReport() {
   const type = document.getElementById('reportType').value;
-  const bal = calcAccountBalances();
+  document.getElementById('reportAccWrapper').style.display = type === 'statement' ? 'block' : 'none';
+  const from = document.getElementById('repFrom').value;
+  const to = document.getElementById('repTo').value;
+  const cur = DB.settings.currency;
+  const periodEntries = getPostedEntries(from, to);
+  const bal = calcBalances(periodEntries);
   const out = document.getElementById('reportOutput');
-  if (type === 'trial') {
-    const rows = Object.values(bal).filter(a => a.debit || a.credit).map(a => `<tr><td>${a.code}</td><td>${a.name}</td><td>${a.debit}</td><td>${a.credit}</td></tr>`).join('');
-    out.innerHTML = `<h3>ميزان المراجعة</h3><table><thead><tr><th>الكود</th><th>الحساب</th><th>مجموع المدين</th><th>مجموع الدائن</th></tr></thead><tbody>${rows}</tbody></table>`;
-  } else if (type === 'income') {
-    const revs = Object.values(bal).filter(a => a.group === 'الإيرادات' && a.balance);
-    const exps = Object.values(bal).filter(a => a.group === 'المصروفات' && a.balance);
-    const tRev = revs.reduce((s, a) => s + a.balance, 0);
-    const tExp = exps.reduce((s, a) => s + a.balance, 0);
-    out.innerHTML = `<h3>قائمة الدخل</h3><p>إجمالي الإيرادات: <strong>${tRev.toLocaleString()}</strong></p><p>إجمالي المصروفات: <strong>${tExp.toLocaleString()}</strong></p><h4>صافي الربح: ${(tRev - tExp).toLocaleString()} ${DB.settings.currency}</h4>`;
-  } else if (type === 'balance') {
-    const assets = Object.values(bal).filter(a => a.group === 'الأصول').reduce((s, a) => s + a.balance, 0);
-    const liab = Object.values(bal).filter(a => a.group === 'الالتزامات').reduce((s, a) => s + a.balance, 0);
-    const eq = Object.values(bal).filter(a => a.group === 'حقوق الملكية').reduce((s, a) => s + a.balance, 0);
-    const net = Object.values(bal).filter(a => a.group === 'الإيرادات').reduce((s, a) => s + a.balance, 0) - Object.values(bal).filter(a => a.group === 'المصروفات').reduce((s, a) => s + a.balance, 0);
-    out.innerHTML = `<h3>الميزانية العمومية</h3><p>إجمالي الأصول: <strong>${assets.toLocaleString()}</strong></p><p>إجمالي الالتزامات: <strong>${liab.toLocaleString()}</strong></p><p>إجمالي حقوق الملكية + صافي الربح: <strong>${(eq + net).toLocaleString()}</strong></p>`;
-  } else if (type === 'statement') {
+  const headerHtml = `<div style="border-bottom:2px solid var(--primary);padding-bottom:10px;margin-bottom:14px">
+    <h2 style="margin:0">${DB.settings.companyName}</h2>
+    <div style="font-size:13px;color:var(--muted)">الفترة من ${from || 'البداية'} إلى ${to || 'اليوم'} | العملة: ${cur}</div>
+  </div>`;
+
+  if (type === 'statement') {
     const code = document.getElementById('reportAccount').value;
-    let running = 0;
-    const rows = [];
-    getPostedEntries().slice().reverse().forEach(e => {
+    const acc = DB.accounts.find(a => a.code === code);
+    if (!acc) return;
+    const isDebitNature = acc.group === 'الأصول' || acc.group === 'المصروفات';
+    // الرصيد الافتتاحي قبل تاريخ البداية
+    let opening = 0;
+    if (from) {
+      DB.entries.filter(e => e.status === 'posted' && e.date < from).forEach(e => {
+        e.lines.filter(l => l.accountCode === code).forEach(l => {
+          opening += isDebitNature ? (l.debit - l.credit) : (l.credit - l.debit);
+        });
+      });
+    }
+    let running = opening;
+    let tD = 0, tC = 0;
+    const rows = [`<tr style="background:#f8fafc;font-weight:700"><td>${from || '—'}</td><td>—</td><td>الرصيد الافتتاحي للفترة</td><td>0.00</td><td>0.00</td><td>${fmt(opening)}</td></tr>`];
+    periodEntries.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(e => {
       e.lines.filter(l => l.accountCode === code).forEach(l => {
-        running += (l.debit - l.credit);
-        rows.push(`<tr><td>${e.date}</td><td>${e.id}</td><td>${e.description}</td><td>${l.debit}</td><td>${l.credit}</td><td>${running}</td></tr>`);
+        tD += l.debit; tC += l.credit;
+        running += isDebitNature ? (l.debit - l.credit) : (l.credit - l.debit);
+        rows.push(`<tr><td>${e.date}</td><td>${e.id}</td><td>${e.description}${l.note ? ' - ' + l.note : ''}</td><td>${fmt(l.debit)}</td><td>${fmt(l.credit)}</td><td><strong>${fmt(running)}</strong></td></tr>`);
       });
     });
-    out.innerHTML = `<h3>كشف حساب تفصيلي (${code})</h3><table><thead><tr><th>التاريخ</th><th>القيد</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد التراكمي</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    out.innerHTML = `${headerHtml}<h3>1. كشف الحساب التفصيلي: ${acc.code} - ${acc.name}</h3>
+      <table><thead><tr><th>التاريخ</th><th>رقم القيد</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد التراكمي</th></tr></thead>
+      <tbody>${rows.join('')}<tr style="font-weight:800;background:#e0f2fe"><td colspan="3">الإجمالي والرصيد الختامي</td><td>${fmt(tD)}</td><td>${fmt(tC)}</td><td>${fmt(running)} ${cur}</td></tr></tbody></table>`;
+  } else if (type === 'trial') {
+    let sumTD = 0, sumTC = 0, sumBD = 0, sumBC = 0;
+    const rows = Object.values(bal).filter(a => a.debit > 0 || a.credit > 0).map(a => {
+      const balD = a.debit > a.credit ? (a.debit - a.credit) : 0;
+      const balC = a.credit > a.debit ? (a.credit - a.debit) : 0;
+      sumTD += a.debit; sumTC += a.credit; sumBD += balD; sumBC += balC;
+      return `<tr><td>${a.code}</td><td>${a.name}</td><td>${fmt(a.debit)}</td><td>${fmt(a.credit)}</td><td>${fmt(balD)}</td><td>${fmt(balC)}</td></tr>`;
+    }).join('');
+    out.innerHTML = `${headerHtml}<h3>2. ميزان المراجعة (بالمجاميع والأرصدة)</h3>
+      <table><thead><tr><th>الكود</th><th>اسم الحساب</th><th>مجموع المدين</th><th>مجموع الدائن</th><th>رصيد مدين</th><th>رصيد دائن</th></tr></thead>
+      <tbody>${rows}<tr style="font-weight:800;background:#e0f2fe"><td colspan="2">الإجمالي العام</td><td>${fmt(sumTD)}</td><td>${fmt(sumTC)}</td><td>${fmt(sumBD)}</td><td>${fmt(sumBC)}</td></tr></tbody></table>`;
+  } else if (type === 'income') {
+    const revs = Object.values(bal).filter(a => a.group === 'الإيرادات' && (a.debit || a.credit));
+    const exps = Object.values(bal).filter(a => a.group === 'المصروفات' && (a.debit || a.credit));
+    const tRev = revs.reduce((s, a) => s + a.balance, 0);
+    const tExp = exps.reduce((s, a) => s + a.balance, 0);
+    const net = tRev - tExp;
+    out.innerHTML = `${headerHtml}<h3>3. قائمة الدخل (الأرباح والخسائر)</h3>
+      <table><thead><tr><th>البند</th><th>المبلغ (${cur})</th></tr></thead><tbody>
+        <tr style="background:#dcfce7;font-weight:700"><td colspan="2">الإيرادات</td></tr>
+        ${revs.map(a => `<tr><td>${a.code} - ${a.name}</td><td>${fmt(a.balance)}</td></tr>`).join('') || '<tr><td colspan="2">لا توجد إيرادات مرحّلة</td></tr>'}
+        <tr style="font-weight:700"><td>إجمالي الإيرادات</td><td>${fmt(tRev)}</td></tr>
+        <tr style="background:#fee2e2;font-weight:700"><td colspan="2">المصروفات</td></tr>
+        ${exps.map(a => `<tr><td>${a.code} - ${a.name}</td><td>(${fmt(a.balance)})</td></tr>`).join('') || '<tr><td colspan="2">لا توجد مصروفات مرحّلة</td></tr>'}
+        <tr style="font-weight:700"><td>إجمالي المصروفات</td><td>(${fmt(tExp)})</td></tr>
+        <tr style="background:#e0f2fe;font-weight:800;font-size:15px"><td>${net >= 0 ? 'صافي الربح' : 'صافي الخسارة'}</td><td>${fmt(net)} ${cur}</td></tr>
+      </tbody></table>`;
+  } else if (type === 'balance') {
+    const allBal = calcBalances(getPostedEntries(null, to));
+    const assets = Object.values(allBal).filter(a => a.group === 'الأصول' && Math.abs(a.balance) > 0.001);
+    const liabs = Object.values(allBal).filter(a => a.group === 'الالتزامات' && Math.abs(a.balance) > 0.001);
+    const eqs = Object.values(allBal).filter(a => a.group === 'حقوق الملكية' && Math.abs(a.balance) > 0.001);
+    const tAssets = assets.reduce((s, a) => s + a.balance, 0);
+    const tLiabs = liabs.reduce((s, a) => s + a.balance, 0);
+    const tEqs = eqs.reduce((s, a) => s + a.balance, 0);
+    const netProfit = Object.values(allBal).filter(a => a.group === 'الإيرادات').reduce((s, a) => s + a.balance, 0)
+                    - Object.values(allBal).filter(a => a.group === 'المصروفات').reduce((s, a) => s + a.balance, 0);
+    out.innerHTML = `${headerHtml}<h3>4. الميزانية العمومية (قائمة المركز المالي حتى ${to || 'اليوم'})</h3>
+      <table><thead><tr><th>البند</th><th>الرصيد (${cur})</th></tr></thead><tbody>
+        <tr style="background:#e0f2fe;font-weight:700"><td colspan="2">الأصول</td></tr>
+        ${assets.map(a => `<tr><td>${a.code} - ${a.name}</td><td>${fmt(a.balance)}</td></tr>`).join('')}
+        <tr style="font-weight:800;background:#f8fafc"><td>إجمالي الأصول</td><td>${fmt(tAssets)}</td></tr>
+        <tr style="background:#fef3c7;font-weight:700"><td colspan="2">الالتزامات</td></tr>
+        ${liabs.map(a => `<tr><td>${a.code} - ${a.name}</td><td>${fmt(a.balance)}</td></tr>`).join('') || '<tr><td colspan="2">لا توجد التزامات</td></tr>'}
+        <tr style="font-weight:700"><td>إجمالي الالتزامات</td><td>${fmt(tLiabs)}</td></tr>
+        <tr style="background:#dcfce7;font-weight:700"><td colspan="2">حقوق الملكية</td></tr>
+        ${eqs.map(a => `<tr><td>${a.code} - ${a.name}</td><td>${fmt(a.balance)}</td></tr>`).join('')}
+        <tr><td>صافي أرباح / خسائر الفترة الحالية</td><td>${fmt(netProfit)}</td></tr>
+        <tr style="font-weight:800;background:#e0f2fe"><td>إجمالي الالتزامات وحقوق الملكية</td><td>${fmt(tLiabs + tEqs + netProfit)}</td></tr>
+      </tbody></table>`;
+  } else if (type === 'journal') {
+    const rows = [];
+    periodEntries.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(e => {
+      e.lines.forEach((l, idx) => {
+        const acc = DB.accounts.find(a => a.code === l.accountCode);
+        rows.push(`<tr><td>${idx === 0 ? `<strong>${e.id}</strong>` : ''}</td><td>${idx === 0 ? e.date : ''}</td><td>${l.accountCode} - ${acc ? acc.name : ''}</td><td>${idx === 0 ? e.description : (l.note || '')}</td><td>${fmt(l.debit)}</td><td>${fmt(l.credit)}</td></tr>`);
+      });
+    });
+    out.innerHTML = `${headerHtml}<h3>5-أ. دفتر اليومية العام (القيود المرحّلة)</h3>
+      <table><thead><tr><th>القيد</th><th>التاريخ</th><th>الحساب</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="6">لا توجد قيود مرحّلة في هذه الفترة</td></tr>'}</tbody></table>`;
   } else {
-    const rows = getPostedEntries().map(e => `<tr><td>${e.id}</td><td>${e.date}</td><td>${e.description}</td><td>${e.lines.reduce((s,l)=>s+l.debit,0)}</td></tr>`).join('');
-    out.innerHTML = `<h3>دفتر اليومية العام (القيود المرحّلة)</h3><table><thead><tr><th>رقم القيد</th><th>التاريخ</th><th>البيان</th><th>القيمة</th></tr></thead><tbody>${rows}</tbody></table>`;
+    // 5-ب دفتر الأستاذ العام
+    const blocks = Object.values(bal).filter(a => a.debit > 0 || a.credit > 0).map(a => {
+      const mvs = [];
+      periodEntries.forEach(e => {
+        e.lines.filter(l => l.accountCode === a.code).forEach(l => {
+          mvs.push(`<tr><td>${e.date}</td><td>${e.id}</td><td>${e.description}</td><td>${fmt(l.debit)}</td><td>${fmt(l.credit)}</td></tr>`);
+        });
+      });
+      return `<h4 style="margin:18px 0 6px;color:var(--primary)">حساب: ${a.code} - ${a.name} (الرصيد: ${fmt(a.balance)} ${cur})</h4>
+        <table><thead><tr><th>التاريخ</th><th>القيد</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead><tbody>${mvs.join('')}</tbody></table>`;
+    }).join('');
+    out.innerHTML = `${headerHtml}<h3>5-ب. دفتر الأستاذ العام (General Ledger)</h3>${blocks || '<p>لا توجد حركات مرحّلة في هذه الفترة.</p>'}`;
   }
 }
 
-function exportReportCSV() {
-  const table = document.querySelector('#reportOutput table');
-  if (!table) return alert('لا يوجد جدول للتصدير في هذا التقرير');
-  let csv = '\uFEFF';
-  table.querySelectorAll('tr').forEach(tr => {
-    const cols = Array.from(tr.querySelectorAll('th,td')).map(td => `"${td.innerText.replace(/"/g,'""')}"`);
-    csv += cols.join(',') + '\n';
-  });
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+function exportReportExcel() {
+  const html = `<html dir="rtl"><head><meta charset="UTF-8"></head><body>${document.getElementById('reportOutput').innerHTML}</body></html>`;
+  const blob = new Blob(['\uFEFF', html], { type: 'application/vnd.ms-excel;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'financial_report.csv';
+  a.download = `al_dhakaa_report_${new Date().toISOString().split('T')[0]}.xls`;
   a.click();
+  toast('تم تصدير التقرير بصيغة Excel بنجاح');
 }
 
+/* --- AI Agent & n8n Tools --- */
+function runSmartAgent() {
+  if (isAuditor()) return alert('المدقق للمراجعة فقط.');
+  const text = document.getElementById('aiPrompt').value.trim();
+  if (!text) return alert('اكتب وصف العملية المالية أولاً.');
+  const numMatch = text.match(/(\d+(?:[\.,]\d+)?)/);
+  if (!numMatch) return alert('لم يتم العثور على مبلغ رقمي في النص. مثال: دفعنا 300 ريال كهرباء كاش');
+  const amount = Number(numMatch[1].replace(',', '.'));
+
+  // مطابقة الكلمات المفتاحية مع شجرة الحسابات
+  const scoreAcc = (acc) => {
+    const kws = (acc.keywords || '').split(/[,،]/).map(k => k.trim()).filter(Boolean);
+    let score = 0;
+    if (text.includes(acc.name)) score += 5;
+    kws.forEach(k => { if (text.includes(k)) score += 3; });
+    return score;
+  };
+
+  const isRevenue = /(مبيعات|إيراد|بيع|تحصيل|خدمات|استشارات|دخل)/.test(text);
+  const payAcc = /(بنك|تحويل|شيك|بطاقة|مدى)/.test(text) ? '1102' : '1101';
+
+  let matchedAcc = null;
+  let bestScore = 0;
+  DB.accounts.forEach(a => {
+    if (a.code === '1101' || a.code === '1102') return;
+    if (isRevenue && a.group !== 'الإيرادات') return;
+    if (!isRevenue && a.group !== 'المصروفات' && a.group !== 'الأصول') return;
+    const sc = scoreAcc(a);
+    if (sc > bestScore) { bestScore = sc; matchedAcc = a; }
+  });
+
+  const uncertain = !matchedAcc;
+  const targetCode = matchedAcc ? matchedAcc.code : (isRevenue ? '4101' : '5205');
+  const lines = isRevenue
+    ? [{ accountCode: payAcc, debit: amount, credit: 0, note: 'تحصيل' }, { accountCode: targetCode, debit: 0, credit: amount, note: 'إيراد ذكي' }]
+    : [{ accountCode: targetCode, debit: amount, credit: 0, note: 'مصروف/أصل ذكي' }, { accountCode: payAcc, debit: 0, credit: amount, note: 'سداد' }];
+
+  const id = `JV-${String(DB.entryCounter++).padStart(4, '0')}`;
+  DB.entries.unshift({
+    id,
+    date: new Date().toISOString().split('T')[0],
+    description: text,
+    status: uncertain ? 'draft' : 'pending',
+    source: 'ai_builtin',
+    createdBy: 'وكيل الذكاء الاصطناعي المدمج',
+    approvedBy: null,
+    createdAt: new Date().toISOString(),
+    attachment: null,
+    lines
+  });
+  logAction(`توليد قيد ذكي ${id} بقيمة ${fmt(amount)} عبر وكيل الذكاء الاصطناعي`);
+  persist(); renderAll();
+  document.getElementById('aiResultBox').innerHTML = `<div class="balance-box balance-ok">✔ تم إنشاء القيد الذكي (${id}) بمبلغ ${fmt(amount)} وإرساله لقسم القيود بانتظار موافقة مدير النظام.</div>`;
+  document.getElementById('aiPrompt').value = '';
+}
+
+async function testLiveApi() {
+  const url = document.getElementById('apiEntriesUrl').value;
+  const key = document.getElementById('apiKeyDisplay').value;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key },
+      body: JSON.stringify({
+        date: new Date().toISOString().split('T')[0],
+        description: 'قيد اختبار حي من واجهة REST API (جاهز للربط مع n8n)',
+        uncertain_account: false,
+        lines: [
+          { accountCode: '5203', debit: 100, credit: 0, note: 'اختبار API' },
+          { accountCode: '1101', debit: 0, credit: 100, note: 'اختبار API' }
+        ]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'فشل الاتصال');
+    toast(`✔ نجح الاتصال الحي! تم إنشاء القيد ${data.entry.id}`);
+    await init();
+  } catch (err) {
+    alert(`تعذر الاختبار الحي: ${err.message}`);
+  }
+}
+
+function downloadN8nTemplate() {
+  const baseUrl = getEffectiveBaseUrl();
+  const tpl = {
+    name: "الذكاء المحاسبي - ربط وكيل الذكاء الاصطناعي المباشر",
+    nodes: [
+      {
+        name: "1. جلب شجرة الحسابات والكلمات المفتاحية",
+        type: "n8n-nodes-base.httpRequest",
+        typeVersion: 4.2,
+        position: [260, 300],
+        parameters: {
+          method: "GET",
+          url: `${baseUrl}/api/v1/accounts`,
+          sendHeaders: true,
+          headerParameters: { parameters: [{ name: "x-api-key", value: DB.settings.apiKey }] }
+        }
+      },
+      {
+        name: "2. إرسال القيد المحاسبي إلى الذكاء المحاسبي",
+        type: "n8n-nodes-base.httpRequest",
+        typeVersion: 4.2,
+        position: [680, 300],
+        parameters: {
+          method: "POST",
+          url: `${baseUrl}/api/v1/entries`,
+          sendHeaders: true,
+          headerParameters: { parameters: [{ name: "x-api-key", value: DB.settings.apiKey }] },
+          sendBody: true,
+          specifyBody: "json",
+          jsonBody: "={{ $json }}"
+        }
+      }
+    ],
+    connections: {}
+  };
+  const blob = new Blob([JSON.stringify(tpl, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'n8n_al_dhakaa_live_ready.json';
+  a.click();
+  toast('تم تحميل قالب n8n الجاهز بالرابط الحي');
+}
+
+function copyField(id) {
+  const el = document.getElementById(id);
+  el.select();
+  navigator.clipboard?.writeText(el.value);
+  toast('تم النسخ إلى الحافظة');
+}
+
+/* --- Users & Audit --- */
+function renderUsers() {
+  document.getElementById('usersTable').innerHTML = DB.users.map(u => {
+    const r = u.role === 'admin' ? 'مدير النظام' : u.role === 'accountant' ? 'محاسب (إدخال فقط)' : 'مدقق (مراجعة فقط)';
+    const btns = isAdmin()
+      ? `<button class="btn btn-outline btn-sm" onclick="editUser(${u.id})">تعديل</button> ${u.id !== 1 ? `<button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">حذف</button>` : ''}`
+      : '—';
+    return `<tr><td>${u.id}</td><td><strong>${u.name}</strong></td><td>${u.username}</td><td>${r}</td><td>${btns}</td></tr>`;
+  }).join('');
+}
+
+function saveUser() {
+  if (!isAdmin()) return alert('إدارة المستخدمين متاحة لمدير النظام فقط.');
+  const editId = Number(document.getElementById('editingUserId').value || 0);
+  const name = document.getElementById('uName').value.trim();
+  const username = document.getElementById('uUsername').value.trim();
+  const role = document.getElementById('uRole').value;
+  if (!name || !username) return alert('يرجى إدخال الاسم واسم المستخدم.');
+
+  if (editId) {
+    const u = DB.users.find(x => x.id === editId);
+    if (u) { u.name = name; u.username = username; u.role = role; }
+    logAction(`تعديل بيانات المستخدم ${name} (${role})`);
+  } else {
+    DB.users.push({ id: DB.userCounter++, name, username, role, active: true });
+    logAction(`إضافة مستخدم جديد: ${name} بصلاحية ${role}`);
+  }
+  resetUserForm();
+  persist(); renderAll(); toast('تم حفظ بيانات المستخدم');
+}
+
+function editUser(id) {
+  const u = DB.users.find(x => x.id === id);
+  if (!u) return;
+  document.getElementById('editingUserId').value = u.id;
+  document.getElementById('uName').value = u.name;
+  document.getElementById('uUsername').value = u.username;
+  document.getElementById('uRole').value = u.role;
+  document.getElementById('cancelUserBtn').style.display = 'inline-flex';
+}
+
+function resetUserForm() {
+  document.getElementById('editingUserId').value = '';
+  document.getElementById('uName').value = '';
+  document.getElementById('uUsername').value = '';
+  document.getElementById('cancelUserBtn').style.display = 'none';
+}
+
+function deleteUser(id) {
+  if (!isAdmin() || id === 1) return;
+  if (!confirm('هل تريد حذف هذا المستخدم؟')) return;
+  const u = DB.users.find(x => x.id === id);
+  DB.users = DB.users.filter(x => x.id !== id);
+  if (activeUser.id === id) activeUser = DB.users[0];
+  logAction(`حذف المستخدم ${u?.name || id}`);
+  persist(); renderAll(); toast('تم حذف المستخدم');
+}
+
+function renderAudit() {
+  const q = document.getElementById('auditSearch').value.trim().toLowerCase();
+  const rows = DB.auditLog.filter(l => !q || `${l.user} ${l.action}`.toLowerCase().includes(q)).slice(0, 100);
+  document.getElementById('auditTable').innerHTML = rows.map(l => `
+    <tr><td style="white-space:nowrap">${new Date(l.time).toLocaleString('ar-EG')}</td><td><strong>${l.user}</strong></td><td>${l.role || ''}</td><td>${l.action}</td></tr>
+  `).join('');
+}
+
+/* --- Settings & Fiscal Year Closing --- */
 function saveSettings() {
-  if (currentRole() !== 'admin') return alert('متاح لمدير النظام فقط');
-  DB.settings.companyName = document.getElementById('setCompany').value;
-  DB.settings.currency = document.getElementById('setCurrency').value;
+  if (!isAdmin()) return alert('تعديل الإعدادات متاح لمدير النظام فقط.');
+  DB.settings.companyName = document.getElementById('setCompany').value.trim();
+  DB.settings.currency = document.getElementById('setCurrency').value.trim() || 'SAR';
   DB.settings.vatRate = Number(document.getElementById('setVat').value || 0);
   DB.settings.fiscalStart = document.getElementById('setStart').value;
   DB.settings.fiscalEnd = document.getElementById('setEnd').value;
-  DB.settings.apiKey = document.getElementById('setApiKey').value;
-  logAction('تحديث الإعدادات العامة للشركة');
-  persist(); renderAll(); alert('تم حفظ الإعدادات بنجاح');
+  DB.settings.apiKey = document.getElementById('setApiKey').value.trim() || 'DHAKAA-SECRET-KEY-2026';
+  DB.settings.liveUrl = document.getElementById('setLiveUrl').value.trim() || DEFAULT_LIVE_URL;
+  logAction('تحديث الإعدادات العامة للشركة ومفتاح API');
+  persist(); renderAll(); toast('تم حفظ الإعدادات بنجاح');
 }
 
 function closeFiscalYear() {
-  if (currentRole() !== 'admin') return alert('متاح لمدير النظام فقط');
-  const bal = calcAccountBalances();
-  const net = Object.values(bal).filter(a => a.group === 'الإيرادات').reduce((s, a) => s + a.balance, 0) - Object.values(bal).filter(a => a.group === 'المصروفات').reduce((s, a) => s + a.balance, 0);
-  if (net === 0) return alert('صافي الربح يساوي صفر، لا يوجد ربح أو خسارة للترحيل.');
+  if (!isAdmin()) return alert('إقفال السنة المالية متاح لمدير النظام فقط.');
+  const bal = calcBalances(getPostedEntries(DB.settings.fiscalStart, DB.settings.fiscalEnd));
+  const closingLines = [];
+  let totalRev = 0, totalExp = 0;
+
+  Object.values(bal).forEach(a => {
+    if (a.group === 'الإيرادات' && Math.abs(a.balance) > 0.005) {
+      closingLines.push({ accountCode: a.code, debit: a.balance > 0 ? a.balance : 0, credit: a.balance < 0 ? Math.abs(a.balance) : 0, note: 'إقفال إيرادات السنة' });
+      totalRev += a.balance;
+    } else if (a.group === 'المصروفات' && Math.abs(a.balance) > 0.005) {
+      closingLines.push({ accountCode: a.code, debit: a.balance < 0 ? Math.abs(a.balance) : 0, credit: a.balance > 0 ? a.balance : 0, note: 'إقفال مصروفات السنة' });
+      totalExp += a.balance;
+    }
+  });
+
+  if (!closingLines.length) return alert('لا توجد أرصدة إيرادات أو مصروفات مرحّلة لإقفالها في هذه السنة المالية.');
+  const net = Number((totalRev - totalExp).toFixed(2));
+  if (Math.abs(net) > 0.005) {
+    closingLines.push({
+      accountCode: '3102',
+      debit: net < 0 ? Math.abs(net) : 0,
+      credit: net > 0 ? net : 0,
+      note: net > 0 ? 'ترحيل صافي ربح السنة للأرباح المبقاة' : 'ترحيل صافي خسارة السنة للأرباح المبقاة'
+    });
+  }
+
+  if (!confirm(`سيتم إنشاء قيد إقفال رسمي وترحيل صافي النتيجة (${fmt(net)} ${DB.settings.currency}) إلى حساب الأرباح المبقاة (3102)، وفتح السنة المالية الجديدة. هل تريد المتابعة؟`)) return;
+
   const id = `JV-${String(DB.entryCounter++).padStart(4, '0')}`;
-  const lines = net > 0
-    ? [{ accountCode: '4101', debit: net, credit: 0 }, { accountCode: '3102', debit: 0, credit: net }]
-    : [{ accountCode: '3102', debit: Math.abs(net), credit: 0 }, { accountCode: '5205', debit: 0, credit: Math.abs(net) }];
-  DB.entries.unshift({ id, date: DB.settings.fiscalEnd, description: 'قيد إقفال السنة المالية وترحيل صافي النتيجة للأرباح المبقاة', status: 'posted', source: 'closing', createdBy: 'مدير النظام', createdAt: new Date().toISOString(), attachment: null, lines });
-  logAction(`إقفال السنة المالية بقيد ${id}`);
-  persist(); renderAll(); alert('تم إنشاء قيد إقفال السنة المالية بنجاح!');
+  DB.entries.unshift({
+    id,
+    date: DB.settings.fiscalEnd,
+    description: `قيد إقفال السنة المالية (${DB.settings.fiscalStart} - ${DB.settings.fiscalEnd}) وترحيل صافي النتيجة للأرباح المبقاة`,
+    status: 'posted',
+    source: 'closing',
+    createdBy: activeUser.name,
+    approvedBy: activeUser.name,
+    createdAt: new Date().toISOString(),
+    attachment: null,
+    lines: closingLines
+  });
+
+  // تحديث السنة المالية للسنة التالية
+  const nextYear = Number(DB.settings.fiscalEnd.split('-')[0]) + 1;
+  DB.settings.fiscalStart = `${nextYear}-01-01`;
+  DB.settings.fiscalEnd = `${nextYear}-12-31`;
+  document.getElementById('repFrom').value = DB.settings.fiscalStart;
+  document.getElementById('repTo').value = DB.settings.fiscalEnd;
+
+  logAction(`إقفال السنة المالية بقيد ${id} وترحيل الأرصدة الافتتاحية لعام ${nextYear}`);
+  persist(); renderAll();
+  toast(`✔ تم إقفال السنة المالية بنجاح وفتح عام ${nextYear}`);
 }
 
 init();
